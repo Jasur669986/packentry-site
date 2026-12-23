@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PackEntry — free packaging check for Germany and France</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%231F6F5C%22/%3E%3Cpath%20d%3D%22M22%2082%20V24%20H62%20V82%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2270%22%20r%3D%2222%22%20fill%3D%22%2322A55B%22%20stroke%3D%22%231F6F5C%22%20stroke-width%3D%226%22/%3E%3Cpath%20d%3D%22M62%2070%20L70%2078%20L83%2062%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="A free questionnaire tool for online sellers outside the EU. The seller answers six questions about their country, sales channels and products and gets a checklist of EU packaging duties for Germany and France, each with an official source link. Clean green and white layout with English, Russian and Turkish language switches. Similar to a compliance checker or EPR registration wizard.">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1d2321; --muted:#5d6763; --line:#e2e0d8;
+  --accent:#1f6f5c; --accent-soft:#e3f0eb; --warn:#a4561a; --warn-soft:#fbeee2;
+  --done:#2f7d32; --done-soft:#e7f3e7; --radius:14px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121614;--card:#1b201e;--ink:#eef1ef;--muted:#a3ada8;--line:#2e3532;--accent:#5cc2a6;--accent-soft:#1f3a32;--warn:#f0a868;--warn-soft:#3a2a1c;--done:#7ccf80;--done-soft:#1f3522;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121614;--card:#1b201e;--ink:#eef1ef;--muted:#a3ada8;--line:#2e3532;--accent:#5cc2a6;--accent-soft:#1f3a32;--warn:#f0a868;--warn-soft:#3a2a1c;--done:#7ccf80;--done-soft:#1f3522;color-scheme:dark}
+:root[data-theme=dark] .step p,:root[data-theme=dark] .plan ul{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .step p,:root:not([data-theme=light]) .plan ul{color:var(--ink)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+header{max-width:860px;margin:0 auto;padding:22px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.logo .brandmark{flex:none;display:block}
+.logo .wm{color:var(--ink)}
+.logo span{color:var(--accent)}
+.lang{display:flex;gap:4px}
+.lang button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+.lang button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:10px 20px 60px}
+.hero h1{font-size:30px;line-height:1.2;margin:26px 0 10px;letter-spacing:-.4px}
+.hero p{color:var(--muted);margin:0 0 6px;max-width:640px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.badge{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:18px}
+.q{margin-bottom:22px}
+.q:last-child{margin-bottom:0}
+.q h3{margin:0 0 4px;font-size:16px}
+.q .hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+select{color:var(--ink);background:var(--card)!important;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;max-width:420px;background:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer;user-select:none;background:var(--card);font-size:15px}
+.opt input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.opt.dis{opacity:.5;cursor:not-allowed}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 22px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.err{color:var(--warn);font-size:14px;margin-top:10px;min-height:1em}
+.notice{background:var(--warn-soft);border-radius:12px;padding:16px 18px;color:#5c3310}
+.notice h3{margin:0 0 6px}
+.summary{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.pill{border-radius:10px;padding:10px 14px;font-weight:600}
+.pill.todo{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--done-soft);color:var(--done)}
+.country h2{margin:0 0 4px;font-size:22px}
+.country .role{color:var(--muted);margin:0 0 14px}
+.step{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:30px 1fr;gap:10px}
+.step:first-of-type{border-top:0}
+.mark{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.mark.todo{background:var(--warn-soft);color:var(--warn)}
+.mark.ok{background:var(--done-soft);color:var(--done)}
+.mark.info{background:var(--accent-soft);color:var(--accent)}
+.step h4{margin:2px 0 4px;font-size:16px}
+.step p{margin:0 0 6px;color:#33403b;font-size:15px}
+.meta{font-size:13px;color:var(--muted)}
+.meta a{margin-right:10px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.tag.todo{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--done-soft);color:var(--done)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:16px}
+.plan b{font-size:20px}
+.plan ul{padding-left:18px;margin:8px 0 0;color:#33403b;font-size:14px}
+.foot{color:var(--muted);font-size:13px;margin-top:28px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media (max-width:560px){.hero h1{font-size:24px}.card{padding:18px}}
+.tabs{display:flex;gap:6px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:12px 14px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .pro{font-size:11px;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.hide{display:none!important}
+.sub{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.sub button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.sub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+label.f{display:block;font-size:14px;font-weight:600}
+label.f span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+input.i,textarea.i,select.i{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:4px}
+textarea.i{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.task{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.task input{width:20px;height:20px;accent-color:var(--accent);margin-top:3px}
+.task.done h4{text-decoration:line-through;color:var(--muted)}
+.task h4{margin:0;font-size:15px}
+.pk{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.comp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-top:6px}
+.x{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;height:44px;cursor:pointer;font-size:18px}
+.small{font-size:13px;color:var(--muted)}
+.miss{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.okbox{background:var(--done-soft);color:var(--done);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.btn.sm{padding:9px 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.langtip{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media print{header .lang,.actions,.plans-card,#form{display:none!important}body{background:#fff}.card{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg class="brandmark" width="44" height="44" viewBox="0 0 112 112" aria-hidden="true"><rect width="100" height="100" rx="16" fill="#1F6F5C"/><path d="M28 82 V26 H72 V82" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="52" width="24" height="26" rx="3" fill="#E8A23A"/><circle cx="92" cy="92" r="18" fill="#22A55B" stroke="var(--bg)" stroke-width="6"/><path d="M84 92 L90 98 L101 86" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wm">Pack<span>Entry</span></span></div>
+  <div class="lang"><button data-l="en" class="on">EN</button><button data-l="ru">RU</button><button data-l="tr">TR</button></div>
+</header>
+<main>
+  <section class="hero">
+    <h1 data-t="h1"></h1>
+    <p data-t="sub"></p>
+    <div class="badges"><span class="badge" data-t="b1"></span><span class="badge" data-t="b2"></span><span class="badge" data-t="b3"></span></div>
+  </section>
+
+  <nav class="tabs" id="tabs"><button data-v="free" class="on" data-t="tab_free"></button><button data-v="pro"><span data-t="tab_pro"></span><span class="pro">PRO</span></button></nav>
+  <div id="v_free">
+  <section class="card" id="form">
+    <div class="q">
+      <h3 data-t="q1"></h3>
+      <p class="hint" data-t="q1h"></p>
+      <select id="est"></select>
+      <div id="langtip"></div>
+    </div>
+    <div class="q">
+      <h3 data-t="q2"></h3>
+      <p class="hint" data-t="q2h"></p>
+      <div class="opts" id="dest"></div>
+    </div>
+    <div class="q">
+      <h3 data-t="q3"></h3>
+      <div class="opts" id="chan"></div>
+    </div>
+    <div class="q">
+      <h3 data-t="q4"></h3>
+      <div class="opts" id="ship"></div>
+    </div>
+    <div class="q">
+      <h3 data-t="q5"></h3>
+      <p class="hint" data-t="q5h"></p>
+      <div class="opts" id="cat"></div>
+    </div>
+    <div class="q">
+      <h3 data-t="q6"></h3>
+      <p class="hint" data-t="q6h"></p>
+      <div class="opts" id="have"></div>
+    </div>
+    <button class="btn" id="go" data-t="go"></button>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section id="out"></section>
+  </div>
+  <div id="v_pro" class="hide">
+    <div class="card"><p class="small" style="margin:0" data-t="pro_demo"></p>
+      <div class="sub" id="ptabs">
+        <button data-p="plan" class="on" data-t="pt_plan"></button><button data-p="company" data-t="pt_company"></button><button data-p="pack" data-t="pt_pack"></button><button data-p="docs" data-t="pt_docs"></button><button data-p="supplier" data-t="pt_supplier"></button><button data-p="backup" data-t="pt_backup"></button>
+      </div>
+    </div>
+    <div id="pv"></div>
+  </div>
+
+  <p class="foot" data-t="foot"></p>
+</main>
+
+<script id="engine">
+/* ===== Rules base. Every step: text EN/RU, sources, verification date. ===== */
+const RULES = {
+  version: "0.2",
+  verified: "2026-12-23",
+  sources: {
+    zsvr_ar:   {t:"ZSVR — Authorising a representative", u:"https://www.verpackungsregister.org/en/help/authorising-a-representative"},
+    zsvr_ar_kb:{t:"ZSVR — Appointing an authorised representative", u:"https://www.verpackungsregister.org/en/knowledge-bases/authorising-a-representative"},
+    zsvr_reg:  {t:"ZSVR — Registering in LUCID", u:"https://www.verpackungsregister.org/en/help/registering-in-lucid"},
+    zsvr_first:{t:"ZSVR — PPWR and VerpackDG: what is changing", u:"https://www.verpackungsregister.org/en/first-steps"},
+    zsvr_duties:{t:"ZSVR — Die Bevollmächtigung (duties)", u:"https://www.verpackungsregister.org/ppwr/bevollmaechtigung"},
+    amz_de:    {t:"Amazon — EPR compliance (Germany)", u:"https://sell.amazon.de/einhaltung-der-erweiterten-herstellerverantwortung"},
+    amz_fr:    {t:"Amazon — EPR compliance (France, 19 categories)", u:"https://sell.amazon.co.uk/extended-producer-responsibility-compliance"},
+    ebay:      {t:"eBay — Packaging and Packaging Waste Regulation", u:"https://www.ebay.co.uk/sellercentre/global-sales/packaging-and-packaging-waste-regulation"},
+    kaufland_fr:{t:"Kaufland.fr — EPR guidelines for France", u:"https://www.kauflandglobalmarketplace.com/en/seller-university/formal-framework/epr-guidelines/epr-kaufland-fr/"},
+    ademe_pro: {t:"ADEME — professional packaging scheme", u:"https://filieres-rep.ademe.fr/en/filieres-REP/filiere-EPRO"},
+    ppwr:      {t:"Regulation (EU) 2025/40 (PPWR), EUR-Lex", u:"https://eur-lex.europa.eu/eli/reg/2025/40/oj"},
+    fr_mand:   {t:"Victoris Avocat — French representative since July 2026", u:"https://www.victorisavocat.com/en/blog/france-epr-foreign-sellers-authorised-representative-unique-identifier"},
+    fr_guide:  {t:"France EPR guide for non-EU sellers (IDU, SYDEREP)", u:"https://eprrepresentative.com/blog/epr-compliance-france-complete-guide-non-eu-sellers-2026"},
+    triman:    {t:"Triman and Info-tri labelling (France)", u:"https://www.ecosistant.eu/en/packaging-law-france/"},
+    ihk_doc:   {t:"IHK — registration, DoC template (PPWR Annex VIII)", u:"https://www.ihk.de/gera/recht-und-steuern/fokus-verpackungsrecht/registrierung-systembeteiligung-und-mengenmeldungen-7159558"},
+    expando:   {t:"Marketplaces and PPWR: state of enforcement", u:"https://www.expan.do/post/ppwr-marketplaces-authorised-representative-enforcement"}
+  },
+  // which countries are supported now
+  dest: ["DE","FR"],
+  destSoon: ["ES","IT","NL","PL","AT"],
+  // establishment groups (decision 23.12.2026)
+  waitlist: {
+    eu:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","CH"],
+    uk:["GB"],
+    cn:["CN","HK","MO"]
+  },
+  blocked: ["RU","BY","IR","KP","SY","CU"]
+};
+
+const TR_RULES = {"Register in the LUCID Packaging Register — yourself": "LUCID Ambalaj Sicili'ne kaydolun — bizzat kendiniz", "Registration is free and online. It is a personal duty: your authorised representative cannot do it for you. Amazon.de asks for this 13-digit LUCID number.": "Kayıt ücretsizdir ve çevrim içi yapılır. Bu kişisel bir yükümlülüktür: yetkili temsilciniz bunu sizin yerinize yapamaz. Amazon.de bu 13 haneli LUCID numarasını ister.", "Free": "Ücretsiz", "Appoint an authorised representative in Germany": "Almanya'da yetkili temsilci atayın", "Required since 12 August 2026 for companies based abroad with no branch in Germany that sell to end users there. You need a written agreement in German; the representative needs its own representative login in LUCID; you can appoint only one. You must name the representative when you first register in LUCID. The register does not publish a list of representatives — check the provider yourself.": "12 Ağustos 2026'dan beri, Almanya'da şubesi olmayan ve oradaki nihai kullanıcılara satış yapan yurt dışı şirketler için zorunludur. Almanca yazılı bir sözleşme gerekir; temsilcinin LUCID'de kendi temsilci girişi olmalıdır; yalnızca bir temsilci atayabilirsiniz. Temsilciyi LUCID'e ilk kaydınızda belirtmeniz gerekir. Sicil, temsilci listesi yayımlamaz — hizmet sağlayıcıyı kendiniz kontrol edin.", "Market price ≈ €1,500–5,000 / year": "Piyasa fiyatı ≈ yılda 1.500–5.000 €", "System participation, volume reports, completeness declaration": "Sisteme katılım, miktar bildirimleri, eksiksizlik beyanı", "Packaging that reaches private end users must be licensed with a dual system, and volumes are reported in LUCID. Once appointed, your representative handles the system contract, volume reports and completeness declarations in its own name.": "Özel nihai kullanıcılara ulaşan ambalajın bir ikili sistemde (dual system) lisanslanması ve miktarlarının LUCID'e bildirilmesi gerekir. Atandıktan sonra temsilciniz sistem sözleşmesini, miktar bildirimlerini ve eksiksizlik beyanlarını kendi adına yürütür.", "Depends on weight; small sellers from ≈ €50–300 / year": "Ağırlığa bağlıdır; küçük satıcılar için yılda ≈ 50–300 €'dan başlar", "Electronics and batteries are registered separately": "Elektronik ürünler ve piller ayrıca kaydedilir", "Packaging registration does not cover electrical devices or batteries. In Germany these have their own registers and duties.": "Ambalaj kaydı elektrikli cihazları ve pilleri kapsamaz. Almanya'da bunların kendi sicilleri ve yükümlülükleri vardır.", "Give your numbers to each marketplace": "Numaralarınızı her pazaryerine bildirin", "Amazon.de: enter your LUCID number in the EPR compliance portal.": "Amazon.de: LUCID numaranızı EPR uyumluluk portalına girin.", "eBay: give a packaging EPR number for every country where you are the producer; without it the listing may be hidden in that country.": "eBay: üretici sayıldığınız her ülke için bir ambalaj EPR numarası verin; aksi hâlde ilanınız o ülkede gizlenebilir.", "Kaufland.de: collects packaging registration numbers.": "Kaufland.de: ambalaj kayıt numaralarını toplar.", "Other marketplaces (Cdiscount, ManoMano, Fnac, Allegro…): under PPWR Article 45 they collect your registration number plus a self-certification.": "Diğer pazaryerleri (Cdiscount, ManoMano, Fnac, Allegro…): PPWR 45. madde uyarınca kayıt numaranızı ve öz beyanınızı toplar.", "Own website: the duties are the same, but no marketplace checks you — fines come directly from the authorities.": "Kendi web siteniz: yükümlülükler aynıdır, ancak sizi denetleyen bir pazaryeri yoktur — cezalar doğrudan yetkililerden gelir.", "Self-certification for marketplaces (PPWR Article 45)": "Pazaryerleri için öz beyan (PPWR 45. madde)", "Besides the number, marketplaces must collect your own declaration that the packaging you offer meets EPR requirements. We prepare the text; you check and sign it.": "Pazaryerleri numaranın yanında, sunduğunuz ambalajın EPR gerekliliklerini karşıladığına dair kendi beyanınızı da toplamak zorundadır. Metni biz hazırlarız; siz kontrol edip imzalarsınız.", "EU Declaration of Conformity for packaging": "Ambalaj için AB Uygunluk Beyanı", "PPWR requires a Declaration of Conformity backed by technical documentation (materials, substances, weights). A model is in Annex VIII of the regulation. We generate a draft from your data — only you sign it.": "PPWR, teknik dokümantasyonla (malzemeler, maddeler, ağırlıklar) desteklenen bir Uygunluk Beyanı ister. Örneği tüzüğün VIII. ekindedir. Taslağı verilerinizden biz hazırlarız — yalnızca siz imzalarsınız.", "You are the producer in France": "Fransa'da üretici sizsiniz", "For a foreign online seller, producer duties start from the first parcel that reaches a French customer.": "Yabancı bir çevrim içi satıcı için üretici yükümlülükleri, Fransız müşteriye ulaşan ilk kolinin ardından başlar.", "Appoint a French representative (mandataire)": "Fransa'da temsilci (mandataire) atayın", "Since 10 July 2026, a producer not established in France must appoint, by written mandate, a person or company established in France to handle its EPR duties — for every EPR stream, not only packaging.": "10 Temmuz 2026'dan beri Fransa'da yerleşik olmayan bir üretici, EPR yükümlülüklerini yürütmesi için Fransa'da yerleşik bir kişiyi veya şirketi yazılı vekâletle atamak zorundadır — yalnızca ambalaj için değil, her EPR alanı için.", "Join an eco-organisation and get your IDU for household packaging": "Bir eko-kuruluşa katılın ve hane ambalajı için IDU numaranızı alın", "For household packaging the eco-organisations are Citeo, Léko and Adelphe. After you join, ADEME issues a unique identifier (IDU) through its SYDEREP service — usually within 2–3 weeks. Each EPR stream gets its own IDU.": "Hane ambalajı için eko-kuruluşlar Citeo, Léko ve Adelphe'dir. Katıldıktan sonra ADEME, SYDEREP hizmeti üzerinden benzersiz bir tanımlayıcı (IDU) verir — genellikle 2–3 hafta içinde. Her EPR alanının kendi IDU numarası olur.", "Eco-contribution by weight and material": "Ağırlık ve malzemeye göre eko-katkı payı", "Put Triman and Info-tri sorting labels on packaging": "Ambalaja Triman ve Info-tri ayrıştırma işaretlerini koyun", "France requires its own recycling symbol on recyclable packaging, and foreign companies selling to French customers must use it too.": "Fransa, geri dönüştürülebilir ambalajda kendi geri dönüşüm işaretini zorunlu tutar; Fransız müşterilere satış yapan yabancı şirketler de bu işareti kullanmak zorundadır.", "Your products fall into other French EPR streams too": "Ürünleriniz Fransa'nın diğer EPR alanlarına da giriyor", "Watch: professional (B2B) packaging scheme": "Takipte: profesyonel (B2B) ambalaj sistemi", "A separate EPR scheme for professional packaging has accredited producer responsibility organisations (Citeo Pro, Léko Pro, Twiice), but its start date was postponed. We will alert you when a date is set.": "Profesyonel ambalaj için ayrı bir EPR sisteminin onaylı kuruluşları var (Citeo Pro, Léko Pro, Twiice), ancak başlangıç tarihi ertelendi. Tarih belli olunca size haber vereceğiz.", "Amazon.fr: enter the IDU for each EPR stream; non-compliant listings are suspended and Amazon recovers eco-contributions.": "Amazon.fr: her EPR alanı için IDU numarasını girin; uyumsuz ilanlar askıya alınır ve Amazon eko-katkı paylarını tahsil eder.", "Kaufland.fr: enter the IDU per category in the Seller Portal (Shop settings → EPR compliance).": "Kaufland.fr: Seller Portal'da her kategori için IDU numarasını girin (Mağaza ayarları → EPR uyumluluğu).", "Your EU buyer is usually the packaging producer": "Ambalaj üreticisi genellikle AB'deki alıcınızdır"};
+const T = (o,l)=> { if(!o) return ""; if(o[l]) return o[l]; if(l==="tr" && TR_RULES[o.en]) return TR_RULES[o.en]; return o.en||""; };
+
+/* Build a plan from answers.
+   a = {est:"UZ", dest:["DE","FR"], chan:["amazon","ebay",...], ship:["direct","warehouse","importer"], cat:[...], have:[...]} */
+function buildPlan(a){
+  const res = {status:"ok", countries:[]};
+  if (!a.est) return {status:"error", code:"est"};
+  if (RULES.blocked.includes(a.est)) return {status:"blocked"};
+  for (const g of ["eu","uk","cn"]) if (RULES.waitlist[g].includes(a.est)) return {status:"waitlist", group:g};
+  if (!a.dest || !a.dest.length) return {status:"error", code:"dest"};
+  if (!a.ship || !a.ship.length) return {status:"error", code:"ship"};
+  const has = k => (a.have||[]).includes(k);
+  const ch  = k => (a.chan||[]).includes(k);
+  const cat = k => (a.cat||[]).includes(k);
+  const producer = a.ship.includes("direct") || a.ship.includes("warehouse");
+
+  for (const c of a.dest){
+    const steps = [];
+    const S = (id, state, title, body, src, extra) => steps.push(Object.assign({id, state, title, body, src}, extra||{}));
+
+    if (!producer){
+      S(c+"_importer","info",
+        {en:"Your EU buyer is usually the packaging producer", ru:"Обычно производителем упаковки считается ваш покупатель в ЕС"},
+        {en:"You sell only to an importer or distributor who brings the goods into "+cname(c,"en")+". In that case the importer normally carries the packaging registration, not you. Confirm this in writing in your contract, and be ready to give the buyer packaging data (materials, weights) and a Declaration of Conformity.",
+         tr:"Yalnızca malları "+cname(c,"tr")+" getiren bir ithalatçıya veya distribütöre satış yapıyorsunuz. Bu durumda ambalaj kaydı normalde sizde değil, ithalatçıdadır. Bunu sözleşmenizde yazılı olarak teyit edin ve alıcıya ambalaj verilerini (malzemeler, ağırlıklar) ve Uygunluk Beyanı'nı vermeye hazır olun.",
+         ru:"Вы продаёте только импортёру или дистрибьютору, который ввозит товар в "+cname(c,"ru")+". Тогда регистрацию упаковки обычно несёт импортёр, а не вы. Закрепите это в договоре письменно и будьте готовы передать покупателю данные об упаковке (материалы, вес) и декларацию соответствия."},
+        [c==="DE"?"zsvr_first":"fr_guide"]);
+    }
+
+    if (producer && c==="DE"){
+      S("de_lucid", has("de_lucid")?"ok":"todo",
+        {en:"Register in the LUCID Packaging Register — yourself", ru:"Регистрация в реестре упаковки LUCID — лично"},
+        {en:"Registration is free and online. It is a personal duty: your authorised representative cannot do it for you. Amazon.de asks for this 13-digit LUCID number.",
+         ru:"Регистрация бесплатная и онлайн. Это личная обязанность: представитель не может сделать её за вас. Amazon.de требует именно этот 13-значный номер LUCID."},
+        ["zsvr_reg","zsvr_ar_kb","amz_de"], {cost:{en:"Free",ru:"Бесплатно"}});
+      S("de_ar", has("de_ar")?"ok":"todo",
+        {en:"Appoint an authorised representative in Germany", ru:"Назначить уполномоченного представителя в Германии"},
+        {en:"Required since 12 August 2026 for companies based abroad with no branch in Germany that sell to end users there. You need a written agreement in German; the representative needs its own representative login in LUCID; you can appoint only one. You must name the representative when you first register in LUCID. The register does not publish a list of representatives — check the provider yourself.",
+         ru:"Обязательно с 12 августа 2026 для компаний из-за рубежа без филиала в Германии, которые продают конечным покупателям. Нужен письменный договор на немецком; у представителя должен быть свой логин представителя в LUCID; назначить можно только одного. Представителя нужно указать уже при первой регистрации в LUCID. Реестр не публикует список представителей — проверяйте исполнителя сами."},
+        ["zsvr_ar","zsvr_ar_kb","zsvr_first"], {cost:{en:"Market price ≈ €1,500–5,000 / year",ru:"Рынок ≈ €1 500–5 000 в год"}});
+      S("de_system","todo",
+        {en:"System participation, volume reports, completeness declaration", ru:"Договор с системой утилизации, отчёты об объёмах, декларация полноты"},
+        {en:"Packaging that reaches private end users must be licensed with a dual system, and volumes are reported in LUCID. Once appointed, your representative handles the system contract, volume reports and completeness declarations in its own name.",
+         ru:"Упаковку, которая доходит до частных покупателей, нужно лицензировать в «дуальной системе», а объёмы сообщать в LUCID. После назначения представитель сам заключает договор с системой, подаёт отчёты об объёмах и декларации полноты от своего имени."},
+        ["zsvr_duties"], {cost:{en:"Depends on weight; small sellers from ≈ €50–300 / year",ru:"Зависит от веса; у мелких продавцов от ≈ €50–300 в год"}});
+    }
+
+    if (producer && c==="FR"){
+      S("fr_role","info",
+        {en:"You are the producer in France", ru:"Во Франции производитель — вы"},
+        {en:"For a foreign online seller, producer duties start from the first parcel that reaches a French customer.",
+         ru:"Для иностранного онлайн-продавца обязанности производителя начинаются с первой посылки, которая дошла до покупателя во Франции."},
+        ["fr_guide","triman"]);
+      S("fr_mand", has("fr_mand")?"ok":"todo",
+        {en:"Appoint a French representative (mandataire)", ru:"Назначить представителя во Франции (mandataire)"},
+        {en:"Since 10 July 2026, a producer not established in France must appoint, by written mandate, a person or company established in France to handle its EPR duties — for every EPR stream, not only packaging.",
+         ru:"С 10 июля 2026 производитель без компании во Франции обязан письменным мандатом назначить лицо или компанию во Франции, которые выполняют его обязанности по EPR, — по каждому потоку EPR, не только по упаковке."},
+        ["fr_mand","fr_guide"], {cost:{en:"Market price ≈ €1,500–5,000 / year",ru:"Рынок ≈ €1 500–5 000 в год"}});
+      S("fr_idu", has("fr_idu")?"ok":"todo",
+        {en:"Join an eco-organisation and get your IDU for household packaging", ru:"Вступить в эко-организацию и получить IDU на бытовую упаковку"},
+        {en:"For household packaging the eco-organisations are Citeo, Léko and Adelphe. After you join, ADEME issues a unique identifier (IDU) through its SYDEREP service — usually within 2–3 weeks. Each EPR stream gets its own IDU.",
+         ru:"Для бытовой упаковки эко-организации — Citeo, Léko и Adelphe. После вступления ADEME выдаёт уникальный номер (IDU) через сервис SYDEREP — обычно за 2–3 недели. На каждый поток EPR — свой IDU."},
+        ["fr_guide"], {cost:{en:"Eco-contribution by weight and material",ru:"Эко-взнос по весу и материалу"}});
+      S("fr_label","todo",
+        {en:"Put Triman and Info-tri sorting labels on packaging", ru:"Нанести знаки сортировки Triman и Info-tri на упаковку"},
+        {en:"France requires its own recycling symbol on recyclable packaging, and foreign companies selling to French customers must use it too.",
+         ru:"Франция требует свой знак переработки на перерабатываемой упаковке, и иностранные компании, продающие французским покупателям, тоже обязаны его ставить."},
+        ["triman"]);
+      const other = ["textile","electronics","toys","furniture","sport","diy"].filter(cat);
+      if (other.length){
+        S("fr_streams","todo",
+          {en:"Your products fall into other French EPR streams too", ru:"Ваши товары попадают и в другие потоки EPR Франции"},
+          {en:"France has EPR rules in 19 categories on Amazon. Your categories ("+other.map(x=>catName(x,"en")).join(", ")+") need their own registration and IDU, separate from packaging.",
+           tr:"Fransa'da Amazon'da 19 kategoride EPR kuralları vardır. Kategorileriniz ("+other.map(x=>catName(x,"tr")).join(", ")+") ambalajdan ayrı olarak kendi kaydına ve IDU numarasına ihtiyaç duyar.",
+           ru:"Во Франции правила EPR действуют в 19 категориях Amazon. Для ваших категорий ("+other.map(x=>catName(x,"ru")).join(", ")+") нужна отдельная регистрация и свой IDU, отдельно от упаковки."},
+          ["amz_fr","fr_guide"]);
+      }
+      if (a.ship.includes("importer") || ch("b2b")){
+        S("fr_pro","info",
+          {en:"Watch: professional (B2B) packaging scheme", ru:"Следить: схема для профессиональной (B2B) упаковки"},
+          {en:"A separate EPR scheme for professional packaging has accredited producer responsibility organisations (Citeo Pro, Léko Pro, Twiice), but its start date was postponed. We will alert you when a date is set.",
+           ru:"Для профессиональной упаковки есть отдельная схема EPR, организации уже утверждены (Citeo Pro, Léko Pro, Twiice), но старт отложен. Мы сообщим, когда назначат дату."},
+          ["ademe_pro","fr_guide"]);
+      }
+    }
+
+    if (producer && c==="DE"){
+      const other = ["electronics"].filter(cat);
+      if (other.length){
+        S("de_streams","todo",
+          {en:"Electronics and batteries are registered separately", ru:"Электроника и батарейки регистрируются отдельно"},
+          {en:"Packaging registration does not cover electrical devices or batteries. In Germany these have their own registers and duties.",
+           ru:"Регистрация упаковки не покрывает электротовары и батарейки. В Германии для них свои реестры и обязанности."},
+          ["amz_de"]);
+      }
+    }
+
+    // Marketplaces
+    if (producer){
+      const mk = [];
+      if (ch("amazon")) mk.push(c==="DE"
+        ? {en:"Amazon.de: enter your LUCID number in the EPR compliance portal.", ru:"Amazon.de: внесите номер LUCID в портал соответствия EPR."}
+        : {en:"Amazon.fr: enter the IDU for each EPR stream; non-compliant listings are suspended and Amazon recovers eco-contributions.", ru:"Amazon.fr: внесите IDU по каждому потоку EPR; несоответствующие карточки блокируются, а Amazon удерживает эко-взносы."});
+      if (ch("ebay")) mk.push({en:"eBay: give a packaging EPR number for every country where you are the producer; without it the listing may be hidden in that country.",
+                               ru:"eBay: укажите номер EPR на упаковку для каждой страны, где вы производитель; без него карточка может быть скрыта в этой стране."});
+      if (ch("kaufland")) mk.push(c==="FR"
+        ? {en:"Kaufland.fr: enter the IDU per category in the Seller Portal (Shop settings → EPR compliance).", ru:"Kaufland.fr: внесите IDU по каждой категории в Seller Portal (настройки магазина → EPR)."}
+        : {en:"Kaufland.de: collects packaging registration numbers.", ru:"Kaufland.de: собирает номера регистрации упаковки."});
+      if (ch("other_mp")) mk.push({en:"Other marketplaces (Cdiscount, ManoMano, Fnac, Allegro…): under PPWR Article 45 they collect your registration number plus a self-certification.",
+                                   ru:"Другие площадки (Cdiscount, ManoMano, Fnac, Allegro…): по статье 45 PPWR они собирают номер регистрации и вашу самодекларацию."});
+      if (ch("own")) mk.push({en:"Own website: the duties are the same, but no marketplace checks you — fines come directly from the authorities.",
+                              ru:"Свой сайт: обязанности те же, но площадка вас не проверяет — штрафы приходят напрямую от властей."});
+      if (mk.length){
+        const mkSrc = [];
+        if (ch("amazon")) mkSrc.push(c==="DE"?"amz_de":"amz_fr");
+        if (ch("ebay")) mkSrc.push("ebay");
+        if (ch("kaufland") && c==="FR") mkSrc.push("kaufland_fr");
+        if (ch("other_mp") || ch("kaufland")) mkSrc.push("expando");
+        S(c.toLowerCase()+"_mp","todo",
+          {en:"Give your numbers to each marketplace", ru:"Передать номера каждой площадке"},
+          {list:mk}, mkSrc);
+        if (ch("amazon")||ch("ebay")||ch("kaufland")||ch("other_mp")){
+          S(c.toLowerCase()+"_selfcert","todo",
+            {en:"Self-certification for marketplaces (PPWR Article 45)", ru:"Самодекларация для площадок (статья 45 PPWR)"},
+            {en:"Besides the number, marketplaces must collect your own declaration that the packaging you offer meets EPR requirements. We prepare the text; you check and sign it.",
+             ru:"Кроме номера, площадки обязаны собрать вашу декларацию о том, что упаковка соответствует требованиям EPR. Текст готовим мы, вы проверяете и подписываете."},
+            ["ppwr","expando"]);
+        }
+      }
+    }
+
+    // DoC applies to producer and to importer-buyer requests
+    S(c.toLowerCase()+"_doc", has("doc")?"ok":"todo",
+      {en:"EU Declaration of Conformity for packaging", ru:"Декларация соответствия ЕС на упаковку"},
+      {en:"PPWR requires a Declaration of Conformity backed by technical documentation (materials, substances, weights). A model is in Annex VIII of the regulation. We generate a draft from your data — only you sign it.",
+       ru:"PPWR требует декларацию соответствия с технической документацией (материалы, вещества, вес). Образец — в приложении VIII регламента. Мы готовим черновик по вашим данным — подписываете только вы."},
+      ["ihk_doc","ppwr"]);
+
+    res.countries.push({code:c, producer, steps});
+  }
+  res.todo = res.countries.reduce((n,c)=>n+c.steps.filter(s=>s.state==="todo").length,0);
+  res.ok   = res.countries.reduce((n,c)=>n+c.steps.filter(s=>s.state==="ok").length,0);
+  return res;
+}
+
+const NAMES = {
+  DE:{en:"Germany",ru:"Германия",ru_in:"Германию",tr_in:"Almanya'ya"},
+  FR:{en:"France",ru:"Франция",ru_in:"Францию",tr_in:"Fransa'ya"}
+};
+function cname(c,l){ const n=NAMES[c]; if(!n) return c; return l==="ru"? n.ru_in : (l==="tr"? n.tr_in : n.en); }
+const CATS = {
+  textile:{en:"clothing, shoes, home textiles",ru:"одежда, обувь, домашний текстиль",tr:"giyim, ayakkabı, ev tekstili"},
+  electronics:{en:"electronics and batteries",ru:"электроника и батарейки",tr:"elektronik ve piller"},
+  toys:{en:"toys",ru:"игрушки",tr:"oyuncaklar"},
+  furniture:{en:"furniture and decor",ru:"мебель и декор",tr:"mobilya ve dekor"},
+  sport:{en:"sports and leisure",ru:"спорт и отдых",tr:"spor ve eğlence"},
+  diy:{en:"DIY and garden",ru:"инструменты и сад",tr:"yapı market ve bahçe"},
+  other:{en:"other",ru:"другое",tr:"diğer"}
+};
+function catName(k,l){ return T(CATS[k],l); }
+
+if (typeof module!=="undefined") module.exports = {buildPlan, RULES};
+</script>
+
+<script>
+/* ===== UI ===== */
+const I18N = {
+  en:{
+    h1:"Can you keep selling packaged goods in Germany and France?",
+    sub:"Since 12 August 2026 the EU packaging regulation (PPWR) makes marketplaces check every seller. Answer 6 questions and get your list of duties — with official sources for every point.",
+    b1:"Free check · 2 minutes", b2:"Sources for every step", b3:"Rules checked: ",
+    q1:"Where is your company registered?", q1h:"The country of your company or sole-trader registration.",
+    q2:"Where do your customers receive the goods?", q2h:"More countries are coming.",
+    q3:"Where do you sell?", q4:"How do goods reach customers?",
+    q5:"What do you sell?", q5h:"Some product types have their own rules on top of packaging.",
+    q6:"What do you already have?", q6h:"Leave empty if you are not sure.",
+    go:"Show my duties",
+    e_est:"Choose your country.", e_dest:"Choose at least one country.", e_ship:"Choose how goods reach customers.",
+    soon:"soon",
+    ship_direct:"I ship from abroad straight to customers", ship_warehouse:"From a warehouse in that country (e.g. FBA)", ship_importer:"I sell only to an importer / distributor there",
+    ch_amazon:"Amazon", ch_ebay:"eBay", ch_kaufland:"Kaufland", ch_other_mp:"Other marketplaces", ch_own:"Own website", ch_b2b:"Wholesale (B2B)",
+    h_de_lucid:"LUCID number (Germany)", h_de_ar:"Representative in Germany", h_fr_idu:"IDU for packaging (France)", h_fr_mand:"Representative in France", h_doc:"Declaration of Conformity",
+    res_title:"Your packaging duties", todo:" to do", done:" done",
+    role_p:"You count as the producer of the packaging here.", role_i:"You probably do not count as the producer here.",
+    src:"Sources:", checked:"Checked ", cost:"Price guide (estimate): ",
+    plans_t:"Get it done", plans_s:"The full service is in preparation. Prices are planned:",
+    p1:"Free", p1a:"This duty map", p1b:"Alerts when a rule changes",
+    p2:"from $19 / month", p2a:"Step-by-step plan for your shop", p2b:"Deadlines and reminders", p2c:"Marketplace self-certification text",
+    p3:"from $49 / month", p3a:"Declaration of Conformity drafts", p3b:"Supplier data form for your factory", p3c:"Checked list of representatives",
+    again:"Change answers", print:"Save as PDF",
+    wl_title:"We are not open for your country yet",
+    wl_eu:"We start with sellers from outside the EU, EEA, Switzerland and the UK. Sellers from your country will be added in the next stage.",
+    wl_uk:"We start with sellers from outside the EU and the UK. UK sellers will be added in the next stage.",
+    wl_cn:"Sellers from mainland China, Hong Kong and Macau will be added after a local legal review. It is our next big step.",
+    bl_title:"We cannot serve sellers from this country",
+    bl_text:"Because of sanctions and payment restrictions we cannot offer this service in your country.",
+    foot:"PackEntry is an information tool, not legal advice. Rules come from official registers, regulators and marketplace help pages, each with its link and check date. Always confirm with your representative before you act.",
+    other_c:"Other country"
+  },
+  tr:{"h1": "Almanya ve Fransa'da ambalajlı ürün satmaya devam edebilir misiniz?", "sub": "12 Ağustos 2026'dan beri AB ambalaj tüzüğü (PPWR), pazaryerlerinin her satıcıyı kontrol etmesini zorunlu kılıyor. 6 soruyu yanıtlayın ve yükümlülük listenizi alın — her madde için resmî kaynakla.", "b1": "Ücretsiz kontrol · 2 dakika", "b2": "Her adım için kaynak", "b3": "Kurallar kontrol edildi: ", "q1": "Şirketiniz nerede kayıtlı?", "q1h": "Şirketinizin veya şahıs işletmenizin kayıtlı olduğu ülke.", "q2": "Müşterileriniz ürünleri nerede teslim alıyor?", "q2h": "Yakında başka ülkeler de eklenecek.", "q3": "Nerede satış yapıyorsunuz?", "q4": "Ürünler müşterilere nasıl ulaşıyor?", "q5": "Ne satıyorsunuz?", "q5h": "Bazı ürün türlerinin ambalaja ek olarak kendi kuralları vardır.", "q6": "Şu anda nelere sahipsiniz?", "q6h": "Emin değilseniz boş bırakın.", "go": "Yükümlülüklerimi göster", "e_est": "Ülkenizi seçin.", "e_dest": "En az bir ülke seçin.", "e_ship": "Ürünlerin müşterilere nasıl ulaştığını seçin.", "soon": "yakında", "ship_direct": "Yurt dışından doğrudan müşterilere gönderiyorum", "ship_warehouse": "O ülkedeki bir depodan (ör. FBA)", "ship_importer": "Yalnızca oradaki bir ithalatçıya / distribütöre satıyorum", "ch_amazon": "Amazon", "ch_ebay": "eBay", "ch_kaufland": "Kaufland", "ch_other_mp": "Diğer pazaryerleri", "ch_own": "Kendi web sitem", "ch_b2b": "Toptan (B2B)", "h_de_lucid": "LUCID numarası (Almanya)", "h_de_ar": "Almanya'da temsilci", "h_fr_idu": "Ambalaj IDU numarası (Fransa)", "h_fr_mand": "Fransa'da temsilci", "h_doc": "Uygunluk Beyanı", "res_title": "Ambalaj yükümlülükleriniz", "todo": " yapılacak", "done": " tamam", "role_p": "Burada ambalajın üreticisi sayılıyorsunuz.", "role_i": "Burada büyük olasılıkla üretici sayılmıyorsunuz.", "src": "Kaynaklar:", "checked": "Kontrol tarihi: ", "cost": "Fiyat rehberi (tahmin): ", "plans_t": "İşi bize bırakın", "plans_s": "Tam hizmet hazırlanıyor. Planlanan fiyatlar:", "p1": "Ücretsiz", "p1a": "Bu yükümlülük haritası", "p1b": "Bir kural değiştiğinde bildirim", "p2": "aylık 19 $'dan", "p2a": "Mağazanız için adım adım plan", "p2b": "Süreler ve hatırlatmalar", "p2c": "Pazaryerleri için öz beyan metni", "p3": "aylık 49 $'dan", "p3a": "Uygunluk Beyanı taslakları", "p3b": "Fabrikanız için ambalaj veri formu", "p3c": "Kontrol edilmiş temsilci listesi", "again": "Yanıtları değiştir", "print": "PDF olarak kaydet", "wl_title": "Ülkeniz için henüz açılmadık", "wl_eu": "AB, AEA, İsviçre ve Birleşik Krallık dışındaki satıcılarla başlıyoruz. Ülkenizdeki satıcıları bir sonraki aşamada ekleyeceğiz.", "wl_uk": "AB ve Birleşik Krallık dışındaki satıcılarla başlıyoruz. Birleşik Krallık'taki satıcıları bir sonraki aşamada ekleyeceğiz.", "wl_cn": "Anakara Çin, Hong Kong ve Makao'daki satıcıları yerel hukuki incelemeden sonra ekleyeceğiz. Bu bizim bir sonraki büyük adımımız.", "bl_title": "Bu ülkedeki satıcılara hizmet veremiyoruz", "bl_text": "Yaptırımlar ve ödeme kısıtlamaları nedeniyle bu hizmeti ülkenizde sunamıyoruz.", "foot": "PackEntry bir bilgi aracıdır, hukuki danışmanlık değildir. Kurallar resmî sicillerden, düzenleyicilerden ve pazaryeri yardım sayfalarından alınır; her birinin bağlantısı ve kontrol tarihi vardır. Harekete geçmeden önce mutlaka temsilcinizle teyit edin.", "other_c": "Diğer ülke"},
+  ru:{
+    h1:"Сможете ли вы дальше продавать товары в упаковке в Германии и Франции?",
+    sub:"С 12 августа 2026 регламент ЕС об упаковке (PPWR) обязывает площадки проверять каждого продавца. Ответьте на 6 вопросов и получите список обязанностей — с официальным источником к каждому пункту.",
+    b1:"Бесплатная проверка · 2 минуты", b2:"Источник к каждому шагу", b3:"Правила проверены: ",
+    q1:"Где зарегистрирована ваша компания?", q1h:"Страна регистрации компании или ИП.",
+    q2:"Где покупатели получают товар?", q2h:"Другие страны скоро добавим.",
+    q3:"Где вы продаёте?", q4:"Как товар доходит до покупателей?",
+    q5:"Что вы продаёте?", q5h:"У некоторых товаров есть свои правила сверх упаковки.",
+    q6:"Что у вас уже есть?", q6h:"Оставьте пустым, если не уверены.",
+    go:"Показать мои обязанности",
+    e_est:"Выберите страну.", e_dest:"Выберите хотя бы одну страну.", e_ship:"Выберите, как товар доходит до покупателей.",
+    soon:"скоро",
+    ship_direct:"Отправляю из-за рубежа прямо покупателям", ship_warehouse:"Со склада в этой стране (например, FBA)", ship_importer:"Продаю только импортёру / дистрибьютору там",
+    ch_amazon:"Amazon", ch_ebay:"eBay", ch_kaufland:"Kaufland", ch_other_mp:"Другие маркетплейсы", ch_own:"Свой сайт", ch_b2b:"Опт (B2B)",
+    h_de_lucid:"Номер LUCID (Германия)", h_de_ar:"Представитель в Германии", h_fr_idu:"IDU на упаковку (Франция)", h_fr_mand:"Представитель во Франции", h_doc:"Декларация соответствия",
+    res_title:"Ваши обязанности по упаковке", todo:" сделать", done:" готово",
+    role_p:"Здесь вы считаетесь производителем упаковки.", role_i:"Здесь вы, скорее всего, не считаетесь производителем.",
+    src:"Источники:", checked:"Проверено ", cost:"Ориентир по цене (оценка): ",
+    plans_t:"Сделать под ключ", plans_s:"Полный сервис готовится. Планируемые цены:",
+    p1:"Бесплатно", p1a:"Эта карта обязанностей", p1b:"Оповещения, когда правило меняется",
+    p2:"от $19 / мес", p2a:"Пошаговый план для вашего магазина", p2b:"Сроки и напоминания", p2c:"Текст самодекларации для площадок",
+    p3:"от $49 / мес", p3a:"Черновики деклараций соответствия", p3b:"Форма данных для вашей фабрики", p3c:"Проверенный список представителей",
+    again:"Изменить ответы", print:"Сохранить в PDF",
+    wl_title:"Для вашей страны мы пока не открылись",
+    wl_eu:"Начинаем с продавцов вне ЕС, ЕЭЗ, Швейцарии и Великобритании. Продавцов из вашей страны добавим на следующем этапе.",
+    wl_uk:"Начинаем с продавцов вне ЕС и Великобритании. Британских продавцов добавим на следующем этапе.",
+    wl_cn:"Продавцов из материкового Китая, Гонконга и Макао добавим после проверки местным юристом. Это наш следующий большой шаг.",
+    bl_title:"Мы не можем обслуживать продавцов из этой страны",
+    bl_text:"Из-за санкций и ограничений по платежам мы не можем предлагать сервис в вашей стране.",
+    foot:"PackEntry — информационный инструмент, а не юридическая консультация. Правила взяты из официальных реестров, у регуляторов и в справке площадок, у каждого есть ссылка и дата проверки. Перед действиями всегда сверяйтесь со своим представителем.",
+    other_c:"Другая страна"
+  }
+};
+const COUNTRIES = [
+ ["UZ","Uzbekistan","Узбекистан"],["KZ","Kazakhstan","Казахстан"],["KG","Kyrgyzstan","Кыргызстан"],["TJ","Tajikistan","Таджикистан"],
+ ["TR","Türkiye","Турция"],["US","United States","США"],["CA","Canada","Канада"],["IN","India","Индия"],["PK","Pakistan","Пакистан"],
+ ["BD","Bangladesh","Бангладеш"],["VN","Vietnam","Вьетнам"],["TH","Thailand","Таиланд"],["ID","Indonesia","Индонезия"],["MY","Malaysia","Малайзия"],
+ ["PH","Philippines","Филиппины"],["TW","Taiwan","Тайвань"],["KR","South Korea","Южная Корея"],["JP","Japan","Япония"],["AE","United Arab Emirates","ОАЭ"],
+ ["IL","Israel","Израиль"],["EG","Egypt","Египет"],["MA","Morocco","Марокко"],["TN","Tunisia","Тунис"],["UA","Ukraine","Украина"],["GE","Georgia","Грузия"],
+ ["AM","Armenia","Армения"],["AZ","Azerbaijan","Азербайджан"],["MD","Moldova","Молдова"],["RS","Serbia","Сербия"],["MK","North Macedonia","Северная Македония"],
+ ["BA","Bosnia and Herzegovina","Босния и Герцеговина"],["AL","Albania","Албания"],["BR","Brazil","Бразилия"],["MX","Mexico","Мексика"],["AU","Australia","Австралия"],
+ ["NZ","New Zealand","Новая Зеландия"],
+ ["GB","United Kingdom","Великобритания"],["CN","China (mainland)","Китай (материковый)"],["HK","Hong Kong","Гонконг"],["MO","Macau","Макао"],
+ ["DE","Germany","Германия"],["FR","France","Франция"],["IT","Italy","Италия"],["ES","Spain","Испания"],["PL","Poland","Польша"],["NL","Netherlands","Нидерланды"],
+ ["CZ","Czechia","Чехия"],["SE","Sweden","Швеция"],["AT","Austria","Австрия"],["BE","Belgium","Бельгия"],["PT","Portugal","Португалия"],["RO","Romania","Румыния"],
+ ["GR","Greece","Греция"],["HU","Hungary","Венгрия"],["BG","Bulgaria","Болгария"],["DK","Denmark","Дания"],["FI","Finland","Финляндия"],["IE","Ireland","Ирландия"],
+ ["SK","Slovakia","Словакия"],["SI","Slovenia","Словения"],["HR","Croatia","Хорватия"],["LT","Lithuania","Литва"],["LV","Latvia","Латвия"],["EE","Estonia","Эстония"],
+ ["CY","Cyprus","Кипр"],["MT","Malta","Мальта"],["LU","Luxembourg","Люксембург"],["NO","Norway","Норвегия"],["IS","Iceland","Исландия"],["LI","Liechtenstein","Лихтенштейн"],
+ ["CH","Switzerland","Швейцария"],["RU","Russia","Россия"],["BY","Belarus","Беларусь"],["IR","Iran","Иран"],
+ ["XX","Other country","Другая страна"]
+];
+const CT_TR = {"UZ": "Özbekistan", "KZ": "Kazakistan", "KG": "Kırgızistan", "TJ": "Tacikistan", "TR": "Türkiye", "US": "Amerika Birleşik Devletleri", "CA": "Kanada", "IN": "Hindistan", "PK": "Pakistan", "BD": "Bangladeş", "VN": "Vietnam", "TH": "Tayland", "ID": "Endonezya", "MY": "Malezya", "PH": "Filipinler", "TW": "Tayvan", "KR": "Güney Kore", "JP": "Japonya", "AE": "Birleşik Arap Emirlikleri", "IL": "İsrail", "EG": "Mısır", "MA": "Fas", "TN": "Tunus", "UA": "Ukrayna", "GE": "Gürcistan", "AM": "Ermenistan", "AZ": "Azerbaycan", "MD": "Moldova", "RS": "Sırbistan", "MK": "Kuzey Makedonya", "BA": "Bosna-Hersek", "AL": "Arnavutluk", "BR": "Brezilya", "MX": "Meksika", "AU": "Avustralya", "NZ": "Yeni Zelanda", "GB": "Birleşik Krallık", "CN": "Çin (anakara)", "HK": "Hong Kong", "MO": "Makao", "DE": "Almanya", "FR": "Fransa", "IT": "İtalya", "ES": "İspanya", "PL": "Polonya", "NL": "Hollanda", "CZ": "Çekya", "SE": "İsveç", "AT": "Avusturya", "BE": "Belçika", "PT": "Portekiz", "RO": "Romanya", "GR": "Yunanistan", "HU": "Macaristan", "BG": "Bulgaristan", "DK": "Danimarka", "FI": "Finlandiya", "IE": "İrlanda", "SK": "Slovakya", "SI": "Slovenya", "HR": "Hırvatistan", "LT": "Litvanya", "LV": "Letonya", "EE": "Estonya", "CY": "Kıbrıs", "MT": "Malta", "LU": "Lüksemburg", "NO": "Norveç", "IS": "İzlanda", "LI": "Lihtenştayn", "CH": "İsviçre", "RU": "Rusya", "BY": "Belarus", "IR": "İran", "XX": "Diğer ülke"};
+COUNTRIES.forEach(c=>c[3]=CT_TR[c[0]]);
+const DESTS = [["DE",1],["FR",1],["ES",0],["IT",0],["NL",0],["PL",0],["AT",0]];
+const DEST_NAMES = {DE:["Germany","Германия","Almanya"],FR:["France","Франция","Fransa"],ES:["Spain","Испания","İspanya"],IT:["Italy","Италия","İtalya"],NL:["Netherlands","Нидерланды","Hollanda"],PL:["Poland","Польша","Polonya"],AT:["Austria","Австрия","Avusturya"]};
+const LI = ()=> ({ru:1,tr:2})[lang]||0;
+const dn = c => DEST_NAMES[c][LI()];
+
+let lang = "en";
+try { const s = localStorage.getItem("pr_lang"); if (["ru","en","tr"].includes(s)) lang = s; } catch(e){}
+const state = {est:"", dest:["DE"], chan:["amazon"], ship:["direct"], cat:[], have:[]};
+const t = k => I18N[lang][k] ?? I18N.en[k] ?? k;
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => new Date(d+"T00:00:00Z").toLocaleDateString(({ru:"ru-RU",tr:"tr-TR"})[lang]||"en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+
+function chips(el, key, items){
+  el.innerHTML = items.map(([v,label,dis])=>
+    `<label class="opt${dis?" dis":""}"><input type="checkbox" value="${v}" ${state[key].includes(v)?"checked":""} ${dis?"disabled":""}>${esc(label)}</label>`).join("");
+  el.querySelectorAll("input").forEach(i=>i.onchange=()=>{
+    state[key] = [...el.querySelectorAll("input:checked")].map(x=>x.value); save();
+  });
+}
+
+function renderForm(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(n=>{
+    const k=n.dataset.t; n.textContent = t(k) + (k==="b3" ? fmtDate(RULES.verified) : "");
+  });
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on", b.dataset.l===lang));
+  const est = document.getElementById("est");
+  const li = ({ru:2,tr:3})[lang]||1;
+  est.innerHTML = `<option value="">—</option>` + COUNTRIES.map(c=>`<option value="${c[0]}" ${state.est===c[0]?"selected":""}>${esc(c[li]||c[1])}</option>`).join("");
+  est.onchange = ()=>{ state.est = est.value; onEst(); save(); };
+  chips(document.getElementById("dest"),"dest", DESTS.map(([c,on])=>[c, dn(c) + (on?"":" · "+t("soon")), !on]));
+  chips(document.getElementById("chan"),"chan", ["amazon","ebay","kaufland","other_mp","own","b2b"].map(k=>[k,t("ch_"+k)]));
+  chips(document.getElementById("ship"),"ship", ["direct","warehouse","importer"].map(k=>[k,t("ship_"+k)]));
+  chips(document.getElementById("cat"),"cat", Object.keys(CATS).map(k=>[k, catName(k,lang)]));
+  chips(document.getElementById("have"),"have", ["de_lucid","de_ar","fr_idu","fr_mand","doc"].map(k=>[k,t("h_"+k)]));
+}
+
+function srcLinks(ids){
+  return ids.map(id=>{const s=RULES.sources[id]; return s?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:""}).filter(Boolean).join(" · ");
+}
+
+function renderResult(r){
+  const out = document.getElementById("out");
+  document.getElementById("err").textContent = "";
+  if (r.status==="error"){ document.getElementById("err").textContent = t("e_"+r.code); out.innerHTML=""; return; }
+  if (r.status==="waitlist"){
+    out.innerHTML = `<div class="card notice"><h3>${esc(t("wl_title"))}</h3><p>${esc(t("wl_"+r.group))}</p></div>`;
+    out.scrollIntoView({behavior:"smooth"}); return;
+  }
+  if (r.status==="blocked"){
+    out.innerHTML = `<div class="card notice"><h3>${esc(t("bl_title"))}</h3><p>${esc(t("bl_text"))}</p></div>`;
+    out.scrollIntoView({behavior:"smooth"}); return;
+  }
+  const mark = s => s==="ok"?"✓":(s==="todo"?"!":"i");
+  let h = `<div class="card"><h2 style="margin:0 0 8px">${esc(t("res_title"))}</h2>
+    <div class="summary"><span class="pill todo">${r.todo}${esc(t("todo"))}</span>${r.ok?`<span class="pill ok">${r.ok}${esc(t("done"))}</span>`:""}</div></div>`;
+  for (const c of r.countries){
+    h += `<div class="card country"><h2>${esc(dn(c.code))}</h2>
+      <p class="role">${esc(t(c.producer?"role_p":"role_i"))}</p>`;
+    for (const s of c.steps){
+      const body = s.body.list
+        ? `<ul style="margin:0 0 6px;padding-left:18px">${s.body.list.map(x=>`<li>${esc(T(x,lang))}</li>`).join("")}</ul>`
+        : `<p>${esc(T(s.body,lang))}</p>`;
+      h += `<div class="step"><div class="mark ${s.state}">${mark(s.state)}</div><div>
+        <h4>${esc(T(s.title,lang))}</h4>${body}
+        ${s.cost?`<div class="meta">${esc(t("cost"))}${esc(T(s.cost,lang))}</div>`:""}
+        <div class="meta">${esc(t("src"))} ${srcLinks(s.src)} · ${esc(t("checked"))}${fmtDate(RULES.verified)}</div>
+      </div></div>`;
+    }
+    h += `</div>`;
+  }
+  h += `<div class="card plans-card"><h2 style="margin:0 0 4px">${esc(t("plans_t"))}</h2><p class="meta" style="font-size:14px">${esc(t("plans_s"))}</p>
+    <div class="plans">
+      <div class="plan"><b>${esc(t("p1"))}</b><ul><li>${esc(t("p1a"))}</li><li>${esc(t("p1b"))}</li></ul></div>
+      <div class="plan"><b>${esc(t("p2"))}</b><ul><li>${esc(t("p2a"))}</li><li>${esc(t("p2b"))}</li><li>${esc(t("p2c"))}</li></ul></div>
+      <div class="plan"><b>${esc(t("p3"))}</b><ul><li>${esc(t("p3a"))}</li><li>${esc(t("p3b"))}</li><li>${esc(t("p3c"))}</li></ul></div>
+    </div></div>
+    <div class="actions"><button class="btn ghost" id="again">${esc(t("again"))}</button></div>`;
+  out.innerHTML = h;
+  document.getElementById("again").onclick = ()=> document.getElementById("form").scrollIntoView({behavior:"smooth"});
+  out.scrollIntoView({behavior:"smooth"});
+}
+
+Object.assign(I18N.en,{
+  tab_free:"Free check", tab_pro:"My workspace",
+  pro_demo:"Preview of the paid workspace. Your data stays only in this browser on this device. Use Backup to move it to another device.",
+  pt_plan:"My plan", pt_company:"Company", pt_pack:"Packaging", pt_docs:"Documents", pt_supplier:"Factory request", pt_backup:"Backup",
+  need_check:"First fill in the free check — your plan is built from it.", go_check:"Go to the free check",
+  progress:"Progress", of:" of ", steps_done:" steps done", remind:"Email reminders will start after launch.",
+  c_name:"Company legal name", c_addr:"Full address", c_country:"Country", c_signer:"Person who signs documents", c_role:"Their position",
+  c_email:"Email for factory replies", c_lucid:"LUCID number (Germany)", c_idu:"IDU for packaging (France)", c_derep:"Representative in Germany (company name)", c_frrep:"Representative in France (company name)",
+  saved:"Saved in this browser",
+  p_add:"Add packaging", p_name:"Packaging name", p_name_h:"For example: “Shipping box for kids' raincoat”",
+  p_comp:"Parts of the packaging", p_mat:"Material", p_w:"Weight, g", p_addc:"Add part",
+  p_food:"This packaging touches food", p_hm:"Proof for heavy metals (lead, cadmium, mercury, chromium VI ≤ 100 mg/kg in total)",
+  p_pfas:"Proof for PFAS (food-contact packaging only)", ev_none:"No proof yet", ev_sup:"Supplier declaration", ev_lab:"Lab test report",
+  p_ref:"Document number or date", p_del:"Delete", p_empty:"No packaging yet. Add the packaging you use.",
+  d_doc:"Declaration of Conformity (draft)", d_pick:"Packaging", d_missing:"Cannot make a draft yet. Missing:",
+  m_name:"packaging name", m_comp:"at least one part with material and weight", m_hm:"proof for heavy metals", m_pfas:"proof for PFAS",
+  m_company:"company name and address (tab Company)", m_signer:"who signs (tab Company)",
+  d_ready:"Draft is ready. Check it against the official Annex VIII model, then sign it yourself. Keep the proof documents: authorities can ask for them.",
+  d_self:"Self-certification for marketplaces (PPWR Article 45)", d_self_h:"Marketplaces usually have their own checkbox or form for this. Keep this text in your records.",
+  d_noc:"No country in your plan needs it.", copy:"Copy", copied:"Copied",
+  s_title:"Request to your factory", s_h:"Send this to the factory in English and Chinese. It asks only for packaging data — no personal data.",
+  b_title:"Backup", b_h:"Copy this code and keep it, or paste it on another device and press Restore.", b_restore:"Restore", b_bad:"This code is not valid.", b_ok:"Restored.",
+  b_wipe:"Delete all my data on this device", b_wipe_q:"Press again to confirm deletion", b_wiped:"Deleted.",
+  lt_ru:"Russian is available for your country.", lt_switch:"Switch to Russian"
+});
+I18N.tr = Object.assign(I18N.tr, {"tab_free": "Ücretsiz kontrol", "tab_pro": "Çalışma alanım", "pro_demo": "Ücretli çalışma alanının önizlemesi. Verileriniz yalnızca bu cihazdaki bu tarayıcıda kalır. Başka bir cihaza taşımak için Yedek'i kullanın.", "pt_plan": "Planım", "pt_company": "Şirket", "pt_pack": "Ambalaj", "pt_docs": "Belgeler", "pt_supplier": "Fabrika talebi", "pt_backup": "Yedek", "need_check": "Önce ücretsiz kontrolü doldurun — planınız ona göre oluşturulur.", "go_check": "Ücretsiz kontrole git", "progress": "İlerleme", "of": " / ", "steps_done": " adım tamamlandı", "remind": "E-posta hatırlatmaları lansmandan sonra başlayacak.", "c_name": "Şirketin resmî unvanı", "c_addr": "Tam adres", "c_country": "Ülke", "c_signer": "Belgeleri imzalayan kişi", "c_role": "Görevi", "c_email": "Fabrika yanıtları için e-posta", "c_lucid": "LUCID numarası (Almanya)", "c_idu": "Ambalaj IDU numarası (Fransa)", "c_derep": "Almanya'daki temsilci (şirket adı)", "c_frrep": "Fransa'daki temsilci (şirket adı)", "saved": "Bu tarayıcıya kaydedildi", "p_add": "Ambalaj ekle", "p_name": "Ambalaj adı", "p_name_h": "Örneğin: “Çocuk yağmurluğu için kargo kutusu”", "p_comp": "Ambalaj parçaları", "p_mat": "Malzeme", "p_w": "Ağırlık, g", "p_addc": "Parça ekle", "p_food": "Bu ambalaj gıdaya temas ediyor", "p_hm": "Ağır metaller için kanıt (kurşun, kadmiyum, cıva, krom VI — toplam ≤ 100 mg/kg)", "p_pfas": "PFAS için kanıt (yalnızca gıdaya temas eden ambalaj)", "ev_none": "Henüz kanıt yok", "ev_sup": "Tedarikçi beyanı", "ev_lab": "Laboratuvar test raporu", "p_ref": "Belge numarası veya tarihi", "p_del": "Sil", "p_empty": "Henüz ambalaj yok. Kullandığınız ambalajı ekleyin.", "d_doc": "Uygunluk Beyanı (taslak)", "d_pick": "Ambalaj", "d_missing": "Henüz taslak oluşturulamıyor. Eksik olanlar:", "m_name": "ambalaj adı", "m_comp": "malzemesi ve ağırlığı girilmiş en az bir parça", "m_hm": "ağır metaller için kanıt", "m_pfas": "PFAS için kanıt", "m_company": "şirket adı ve adresi (Şirket sekmesi)", "m_signer": "imzalayan kişi (Şirket sekmesi)", "d_ready": "Taslak hazır. VIII. ekteki resmî örnekle karşılaştırın, ardından kendiniz imzalayın. Kanıt belgelerini saklayın: yetkililer isteyebilir.", "d_self": "Pazaryerleri için öz beyan (PPWR 45. madde)", "d_self_h": "Pazaryerlerinin bunun için genellikle kendi onay kutusu veya formu vardır. Bu metni kayıtlarınızda saklayın.", "d_noc": "Planınızdaki hiçbir ülke bunu gerektirmiyor.", "copy": "Kopyala", "copied": "Kopyalandı", "s_title": "Fabrikanıza talep", "s_h": "Bunu fabrikaya İngilizce ve Çince gönderin. Yalnızca ambalaj verilerini ister — kişisel veri istemez.", "b_title": "Yedek", "b_h": "Bu kodu kopyalayıp saklayın ya da başka bir cihaza yapıştırıp Geri yükle'ye basın.", "b_restore": "Geri yükle", "b_bad": "Bu kod geçerli değil.", "b_ok": "Geri yüklendi.", "b_wipe": "Bu cihazdaki tüm verilerimi sil", "b_wipe_q": "Silmeyi onaylamak için tekrar basın", "b_wiped": "Silindi.", "lt_ru": "", "lt_switch": ""});
+Object.assign(I18N.ru,{
+  tab_free:"Бесплатная проверка", tab_pro:"Мой кабинет",
+  pro_demo:"Предпросмотр платного кабинета. Данные хранятся только в этом браузере на этом устройстве. Чтобы перенести их на другое устройство, используйте «Резервную копию».",
+  pt_plan:"Мой план", pt_company:"Компания", pt_pack:"Упаковка", pt_docs:"Документы", pt_supplier:"Запрос фабрике", pt_backup:"Резервная копия",
+  need_check:"Сначала пройдите бесплатную проверку — план строится по ней.", go_check:"К бесплатной проверке",
+  progress:"Прогресс", of:" из ", steps_done:" шагов готово", remind:"Напоминания на почту включатся после запуска.",
+  c_name:"Юридическое название компании", c_addr:"Полный адрес", c_country:"Страна", c_signer:"Кто подписывает документы", c_role:"Его должность",
+  c_email:"Почта для ответов фабрики", c_lucid:"Номер LUCID (Германия)", c_idu:"IDU на упаковку (Франция)", c_derep:"Представитель в Германии (название)", c_frrep:"Представитель во Франции (название)",
+  saved:"Сохранено в этом браузере",
+  p_add:"Добавить упаковку", p_name:"Название упаковки", p_name_h:"Например: «Коробка для детского дождевика»",
+  p_comp:"Части упаковки", p_mat:"Материал", p_w:"Вес, г", p_addc:"Добавить часть",
+  p_food:"Упаковка касается еды", p_hm:"Подтверждение по тяжёлым металлам (свинец, кадмий, ртуть, хром VI — в сумме ≤ 100 мг/кг)",
+  p_pfas:"Подтверждение по PFAS (только для упаковки с едой)", ev_none:"Подтверждения пока нет", ev_sup:"Декларация поставщика", ev_lab:"Протокол лабораторных испытаний",
+  p_ref:"Номер или дата документа", p_del:"Удалить", p_empty:"Упаковки пока нет. Добавьте упаковку, которую используете.",
+  d_doc:"Декларация соответствия (черновик)", d_pick:"Упаковка", d_missing:"Черновик пока сделать нельзя. Не хватает:",
+  m_name:"названия упаковки", m_comp:"хотя бы одной части с материалом и весом", m_hm:"подтверждения по тяжёлым металлам", m_pfas:"подтверждения по PFAS",
+  m_company:"названия и адреса компании (вкладка «Компания»)", m_signer:"того, кто подписывает (вкладка «Компания»)",
+  d_ready:"Черновик готов. Сверьте его с официальным образцом из приложения VIII и подпишите сами. Документы-подтверждения храните: власти могут их запросить.",
+  d_self:"Самодекларация для площадок (статья 45 PPWR)", d_self_h:"У площадок обычно своя галочка или форма для этого. Этот текст храните у себя.",
+  d_noc:"Ни одной стране из вашего плана она не нужна.", copy:"Копировать", copied:"Скопировано",
+  s_title:"Запрос вашей фабрике", s_h:"Отправьте это фабрике на английском и китайском. Здесь спрашиваются только данные об упаковке — никаких личных данных.",
+  b_title:"Резервная копия", b_h:"Скопируйте этот код и сохраните его — или вставьте на другом устройстве и нажмите «Восстановить».", b_restore:"Восстановить", b_bad:"Код неверный.", b_ok:"Восстановлено.",
+  b_wipe:"Удалить все мои данные на этом устройстве", b_wipe_q:"Нажмите ещё раз, чтобы подтвердить удаление", b_wiped:"Удалено.",
+  lt_ru:"Для вашей страны есть русский язык.", lt_switch:"Перейти на русский"
+});
+const RU_SPEAK = ["UZ","KZ","KG","TJ","AM","AZ","GE","MD","UA"];
+const KEY = "pr_v1";
+let pro = {company:{}, done:{}, packs:[]};
+let view = "free", ptab = "plan", docPick = 0, wipeArm = false;
+let last = null;
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({state, pro, view, ptab})); }catch(e){} pushSoon(); }
+function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||"null"); if (d) applyData(d); }catch(e){} }
+function applyData(d){
+  if (d.state) Object.assign(state, d.state);
+  if (d.pro){ pro = Object.assign({company:{}, done:{}, packs:[]}, d.pro); }
+  if (d.view) view = d.view; if (d.ptab) ptab = d.ptab;
+}
+const SUGGEST = {TR:"tr", UZ:"ru", KZ:"ru", KG:"ru", TJ:"ru", AM:"ru", AZ:"ru", GE:"ru", MD:"ru", UA:"ru"};
+const TIP = {ru:["Для вашей страны есть русский язык.","Перейти на русский"], tr:["Ülkeniz için Türkçe mevcut.","Türkçeye geç"]};
+function onEst(){
+  const box = document.getElementById("langtip");
+  const target = SUGGEST[state.est];
+  if (target && target!==lang){
+    box.innerHTML = `<div class="langtip">${esc(TIP[target][0])} <button class="btn sm ghost" id="lt">${esc(TIP[target][1])}</button></div>`;
+    document.getElementById("lt").onclick = ()=> setLang(target);
+  } else box.innerHTML = "";
+}
+function setLang(l){
+  lang = l; try{localStorage.setItem("pr_lang",lang)}catch(e){}
+  renderForm(); onEst(); if (last) renderResult(buildPlan(state)); renderTabs(); if (view==="pro") renderPro();
+}
+function renderTabs(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===view));
+  document.getElementById("v_free").classList.toggle("hide", view!=="free");
+  document.getElementById("v_pro").classList.toggle("hide", view!=="pro");
+  document.querySelectorAll("#ptabs button").forEach(b=>b.classList.toggle("on", b.dataset.p===ptab));
+}
+const val = v => (v==null?"":String(v));
+function field(path, key, opts){
+  opts = opts||{};
+  const v = path[key]||"";
+  return `<label class="f">${esc(t(opts.l||("c_"+key)))}${opts.h?`<span>${esc(opts.h)}</span>`:""}
+    <input class="i" data-k="${key}" value="${esc(v)}" ${opts.type?`type="${opts.type}"`:""} autocomplete="off"></label>`;
+}
+
+/* ---------- Pro views ---------- */
+function vPlan(){
+  if (!state.est || !state.dest.length) return `<div class="card"><p>${esc(t("need_check"))}</p><button class="btn" id="gochk">${esc(t("go_check"))}</button></div>`;
+  const r = buildPlan(state);
+  if (r.status!=="ok") return `<div class="card"><p>${esc(t("need_check"))}</p><button class="btn" id="gochk">${esc(t("go_check"))}</button></div>`;
+  const all = []; r.countries.forEach(c=>c.steps.filter(s=>s.state!=="info").forEach(s=>all.push(s)));
+  const isDone = s => pro.done[s.id] ?? (s.state==="ok");
+  const n = all.filter(isDone).length;
+  let h = `<div class="card"><b>${esc(t("progress"))}</b><div class="bar"><i style="width:${all.length?Math.round(n/all.length*100):0}%"></i></div>
+    <div class="small">${n}${esc(t("of"))}${all.length}${esc(t("steps_done"))} · ${esc(t("remind"))}</div></div>`;
+  for (const c of r.countries){
+    h += `<div class="card"><h2 style="margin:0 0 6px">${esc(dn(c.code))}</h2>`;
+    for (const s of c.steps){
+      if (s.state==="info") continue;
+      const d = isDone(s);
+      h += `<label class="task${d?" done":""}"><input type="checkbox" data-step="${s.id}" ${d?"checked":""}><div><h4>${esc(T(s.title,lang))}</h4>
+        <div class="small">${srcLinks(s.src)}</div></div></label>`;
+    }
+    h += `</div>`;
+  }
+  return h;
+}
+function vCompany(){
+  const c = pro.company;
+  return `<div class="card"><div class="grid2" id="cform">
+    ${field(c,"name")}${field(c,"addr")}${field(c,"country")}${field(c,"signer")}${field(c,"role")}${field(c,"email",{type:"email"})}
+    ${field(c,"lucid")}${field(c,"idu")}${field(c,"derep")}${field(c,"frrep")}
+  </div><p class="small" id="savedmsg">${esc(t("saved"))}</p></div>`;
+}
+function evSel(cls, v, i){
+  return `<select class="i ${cls}" data-i="${i}">${["none","sup","lab"].map(o=>`<option value="${o}" ${v===o?"selected":""}>${esc(t("ev_"+o))}</option>`).join("")}</select>`;
+}
+function vPack(){
+  let h = `<div class="card"><button class="btn sm" id="addpk">+ ${esc(t("p_add"))}</button>`;
+  if (!pro.packs.length) h += `<p class="small">${esc(t("p_empty"))}</p>`;
+  pro.packs.forEach((p,i)=>{
+    h += `<div class="pk">
+      <label class="f">${esc(t("p_name"))}<span>${esc(t("p_name_h"))}</span><input class="i pn" data-i="${i}" value="${esc(p.name||"")}"></label>
+      <div class="f" style="margin-top:10px">${esc(t("p_comp"))}</div>
+      ${(p.comps||[]).map((c,j)=>`<div class="comp">
+        <label class="f"><span>${esc(t("p_mat"))}</span><input class="i cm" data-i="${i}" data-j="${j}" value="${esc(c.m||"")}"></label>
+        <label class="f"><span>${esc(t("p_w"))}</span><input class="i cw" inputmode="decimal" data-i="${i}" data-j="${j}" value="${esc(c.w||"")}"></label>
+        <button class="x cx" data-i="${i}" data-j="${j}" aria-label="remove">×</button></div>`).join("")}
+      <div class="row"><button class="btn sm ghost addc" data-i="${i}">+ ${esc(t("p_addc"))}</button></div>
+      <label class="opt" style="margin-top:12px;display:inline-flex"><input type="checkbox" class="pf" data-i="${i}" ${p.food?"checked":""}>${esc(t("p_food"))}</label>
+      <label class="f" style="margin-top:12px">${esc(t("p_hm"))}${evSel("ph",p.hm,i)}</label>
+      <label class="f" style="margin-top:6px"><span>${esc(t("p_ref"))}</span><input class="i phr" data-i="${i}" value="${esc(p.hmRef||"")}"></label>
+      ${p.food?`<label class="f" style="margin-top:12px">${esc(t("p_pfas"))}${evSel("pp",p.pfas,i)}</label>
+      <label class="f" style="margin-top:6px"><span>${esc(t("p_ref"))}</span><input class="i ppr" data-i="${i}" value="${esc(p.pfasRef||"")}"></label>`:""}
+      <div class="row"><button class="btn sm ghost pdel" data-i="${i}">${esc(t("p_del"))}</button></div>
+    </div>`;
+  });
+  return h + `</div>`;
+}
+function evText(kind, ref){
+  const k = {sup:"supplier declaration", lab:"laboratory test report"}[kind];
+  return k + (ref?` (${ref})`:"");
+}
+function missingFor(p){
+  const m = [];
+  const c = pro.company;
+  if (!val(p.name).trim()) m.push("m_name");
+  if (!(p.comps||[]).some(x=>val(x.m).trim() && parseFloat(String(x.w).replace(",","."))>0)) m.push("m_comp");
+  if (!p.hm || p.hm==="none") m.push("m_hm");
+  if (p.food && (!p.pfas || p.pfas==="none")) m.push("m_pfas");
+  if (!val(c.name).trim() || !val(c.addr).trim()) m.push("m_company");
+  if (!val(c.signer).trim()) m.push("m_signer");
+  return m;
+}
+function docText(p){
+  const c = pro.company;
+  const comps = (p.comps||[]).filter(x=>val(x.m).trim()).map(x=>`   - ${x.m.trim()}, ${String(x.w).replace(",",".")} g`).join("\n");
+  const reps = [c.derep?`Germany: ${c.derep}`:"", c.frrep?`France: ${c.frrep}`:""].filter(Boolean).join("; ");
+  return `EU DECLARATION OF CONFORMITY — PACKAGING
+DRAFT prepared with PackEntry. Check against the model in Annex VIII of Regulation (EU) 2025/40 before signing.
+
+1. Packaging: ${p.name.trim()}
+   Components:
+${comps}
+
+2. Manufacturer: ${c.name.trim()}, ${c.addr.trim()}${c.country?", "+c.country:""}
+${reps?"   Authorised representative(s): "+reps+"\n":""}
+3. This declaration of conformity is issued under the sole responsibility of the manufacturer.
+
+4. Object of the declaration: the packaging described in point 1, as placed on the market in the European Union.
+
+5. The object of the declaration described above is in conformity with the applicable requirements of Regulation (EU) 2025/40 (Articles 5 to 12, as applicable from 12 August 2026), in particular:
+   - Article 5(4): the combined concentration of lead, cadmium, mercury and hexavalent chromium in each packaging component does not exceed 100 mg/kg.
+     Evidence: ${evText(p.hm,p.hmRef)}.
+${p.food?`   - Article 5(5): the food-contact packaging does not contain PFAS at or above the limits set in that Article.
+     Evidence: ${evText(p.pfas,p.pfasRef)}.
+`:""}
+6. Technical documentation: kept by the manufacturer and made available to the competent authorities on request.
+
+Signed for and on behalf of: ${c.name.trim()}
+Place and date: ____________________
+Name and function: ${c.signer.trim()}${c.role?", "+c.role:""}
+Signature: ____________________`;
+}
+function selfText(code){
+  const c = pro.company;
+  const reg = code==="DE" ? (c.lucid?`LUCID registration number ${c.lucid}`:"LUCID registration number [to be added]") : (c.idu?`unique identifier (IDU) ${c.idu}`:"unique identifier (IDU) [to be added]");
+  const country = code==="DE"?"Germany":"France";
+  return `SELF-CERTIFICATION — EXTENDED PRODUCER RESPONSIBILITY FOR PACKAGING (${country})
+Regulation (EU) 2025/40, Article 45
+
+${c.name||"[Company name]"}, ${c.addr||"[address]"}, certifies that it complies with the extended producer responsibility requirements for packaging in ${country} for the packaging and packaged products it offers on this marketplace.
+Registration: ${reg}.
+${code==="DE"?(c.derep?`Authorised representative in Germany: ${c.derep}.`:"Authorised representative in Germany: [to be added]."):(c.frrep?`Representative in France (mandataire): ${c.frrep}.`:"Representative in France (mandataire): [to be added].")}
+
+Name and function: ${c.signer||"[name]"}${c.role?", "+c.role:""}
+Date: ____________________`;
+}
+function copyBox(id, text){
+  return `<textarea class="i" id="${id}" readonly>${esc(text)}</textarea><div class="row"><button class="btn sm cp" data-for="${id}">${esc(t("copy"))}</button></div>`;
+}
+function vDocs(){
+  let h = `<div class="card"><h2 style="margin:0 0 8px">${esc(t("d_doc"))}</h2>`;
+  if (!pro.packs.length) h += `<p class="small">${esc(t("p_empty"))}</p>`;
+  else {
+    if (docPick>=pro.packs.length) docPick=0;
+    h += `<label class="f">${esc(t("d_pick"))}<select class="i" id="dpick">${pro.packs.map((p,i)=>`<option value="${i}" ${i===docPick?"selected":""}>${esc(p.name||("#"+(i+1)))}</option>`).join("")}</select></label>`;
+    const p = pro.packs[docPick], m = missingFor(p);
+    if (m.length) h += `<div class="miss">${esc(t("d_missing"))}<ul style="margin:6px 0 0;padding-left:18px">${m.map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul></div>`;
+    else h += `<div class="okbox">${esc(t("d_ready"))}</div>${copyBox("doc_t", docText(p))}`;
+  }
+  h += `</div><div class="card"><h2 style="margin:0 0 4px">${esc(t("d_self"))}</h2><p class="small">${esc(t("d_self_h"))}</p>`;
+  const r = buildPlan(state);
+  const codes = r.status==="ok" ? r.countries.filter(c=>c.producer && c.steps.some(s=>s.id.endsWith("_selfcert"))).map(c=>c.code) : [];
+  if (!codes.length) h += `<p class="small">${esc(t("d_noc"))}</p>`;
+  codes.forEach(code=> h += `<h4>${esc(dn(code))}</h4>${copyBox("self_"+code, selfText(code))}`);
+  return h + `</div>`;
+}
+function supplierText(){
+  const c = pro.company, mail = c.email||"[your email]";
+  const names = pro.packs.map(p=>p.name).filter(Boolean);
+  const list = names.length ? names.map(n=>"- "+n).join("\n") : "- [packaging / product]";
+  return `Hello,
+
+We sell your products in the European Union (Germany and France). Under the EU packaging regulation (EU) 2025/40 (PPWR) we need the following packaging information for:
+${list}
+
+1. Material and weight (grams) of every packaging part (for example: corrugated carton box, PE plastic bag, PET blister).
+2. A test report or a supplier declaration confirming that the total of lead, cadmium, mercury and hexavalent chromium in each packaging part does not exceed 100 mg/kg.
+3. If the packaging touches food: a PFAS test report.
+4. If any recycled material is used: its share in percent.
+
+Please send the documents to: ${mail}
+Thank you!
+
+——————————
+
+您好，
+
+我们在欧盟（德国和法国）销售贵司的产品。根据欧盟包装法规 (EU) 2025/40（PPWR），我们需要以下包装资料：
+${list}
+
+1. 每个包装部件的材料和重量（克），例如：瓦楞纸箱、PE塑料袋、PET吸塑。
+2. 检测报告或供应商声明，证明每个包装部件中铅、镉、汞和六价铬的总含量不超过 100 mg/kg。
+3. 如果包装直接接触食品：请提供 PFAS（全氟和多氟烷基物质）检测报告。
+4. 如果使用了回收材料：请注明所占百分比。
+
+请将文件发送至：${mail}
+谢谢！`;
+}
+function vSupplier(){
+  return `<div class="card"><h2 style="margin:0 0 4px">${esc(t("s_title"))}</h2><p class="small">${esc(t("s_h"))}</p>${copyBox("sup_t", supplierText())}</div>`;
+}
+function vBackup(){
+  const code = JSON.stringify({v:1, state, pro});
+  return `<div class="card"><h2 style="margin:0 0 4px">${esc(t("b_title"))}</h2><p class="small">${esc(t("b_h"))}</p>
+    <textarea class="i" id="bk">${esc(code)}</textarea>
+    <div class="row"><button class="btn sm cp" data-for="bk">${esc(t("copy"))}</button><button class="btn sm ghost" id="restore">${esc(t("b_restore"))}</button><span class="small" id="bkmsg"></span></div>
+    <div class="row" style="margin-top:22px"><button class="btn sm ghost" id="wipe">${esc(t("b_wipe"))}</button></div></div>`;
+}
+
+
+Object.assign(I18N.en, {"acc_local": "Sign-in by email will work in the live version. For now your data is kept in this browser.", "acc_title": "Your account", "acc_h": "Sign in with your email to keep your workspace on any device. No password: we send you a link.", "acc_email": "Email", "acc_send": "Send sign-in link", "acc_sent": "Check your inbox: the link works for 15 minutes.", "acc_in": "Signed in as ", "acc_sync": "Saved to your account", "acc_out": "Sign out", "acc_del": "Delete my account and data", "acc_del_q": "Press again: account and all data will be deleted", "acc_bad": "Check the email address.", "acc_many": "Too many requests. Try again in an hour.", "acc_err": "Something went wrong. Try again.", "si_ok": "You are signed in.", "si_expired": "This link is expired or already used. Ask for a new one.", "si_bad": "This link is not valid."}); Object.assign(I18N.ru, {"acc_local": "Вход по почте заработает в рабочей версии. Пока данные хранятся в этом браузере.", "acc_title": "Ваш аккаунт", "acc_h": "Войдите по почте, чтобы кабинет был доступен на любом устройстве. Без пароля: мы пришлём ссылку.", "acc_email": "Почта", "acc_send": "Прислать ссылку для входа", "acc_sent": "Проверьте почту: ссылка работает 15 минут.", "acc_in": "Вы вошли как ", "acc_sync": "Сохранено в аккаунте", "acc_out": "Выйти", "acc_del": "Удалить аккаунт и данные", "acc_del_q": "Нажмите ещё раз: аккаунт и все данные будут удалены", "acc_bad": "Проверьте адрес почты.", "acc_many": "Слишком много запросов. Попробуйте через час.", "acc_err": "Что-то пошло не так. Попробуйте ещё раз.", "si_ok": "Вы вошли.", "si_expired": "Ссылка устарела или уже использована. Запросите новую.", "si_bad": "Ссылка неверная."}); Object.assign(I18N.tr, {"acc_local": "E-postayla giriş canlı sürümde çalışacak. Şimdilik verileriniz bu tarayıcıda tutuluyor.", "acc_title": "Hesabınız", "acc_h": "Çalışma alanınıza her cihazdan erişmek için e-postanızla giriş yapın. Şifre yok: size bir bağlantı göndeririz.", "acc_email": "E-posta", "acc_send": "Giriş bağlantısı gönder", "acc_sent": "Gelen kutunuzu kontrol edin: bağlantı 15 dakika geçerlidir.", "acc_in": "Giriş yapan: ", "acc_sync": "Hesabınıza kaydedildi", "acc_out": "Çıkış yap", "acc_del": "Hesabımı ve verilerimi sil", "acc_del_q": "Tekrar basın: hesap ve tüm veriler silinecek", "acc_bad": "E-posta adresini kontrol edin.", "acc_many": "Çok fazla istek. Bir saat sonra tekrar deneyin.", "acc_err": "Bir sorun oluştu. Tekrar deneyin.", "si_ok": "Giriş yaptınız.", "si_expired": "Bu bağlantının süresi dolmuş veya kullanılmış. Yenisini isteyin.", "si_bad": "Bu bağlantı geçerli değil."});
+const srv = {on:false, signedIn:false, email:null, msg:"", delArm:false};
+let pushTimer = null;
+async function api(method, path, body){
+  const r = await fetch(path, {method, credentials:"same-origin",
+    headers: Object.assign({"X-Requested-With":"packentry"}, body?{"Content-Type":"application/json"}:{}),
+    body: body?JSON.stringify(body):undefined});
+  let j = null; try { j = await r.json(); } catch(e){}
+  return {status:r.status, ok:r.ok, json:j};
+}
+function pushSoon(){
+  if (!srv.signedIn) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async()=>{
+    try { const r = await api("PUT","/api/data",{v:1,state,pro,lang}); if (r.ok) flashSync(); } catch(e){}
+  }, 800);
+}
+function flashSync(){ const el=document.getElementById("syncmsg"); if (el) el.textContent=t("acc_sync"); }
+async function serverInit(){
+  try {
+    const r = await api("GET","/api/me");
+    if (!r.ok || !r.json || typeof r.json.signedIn!=="boolean") return;
+    srv.on = true; srv.signedIn = r.json.signedIn; srv.email = r.json.email;
+    if (srv.signedIn){
+      const d = await api("GET","/api/data");
+      if (d.ok && d.json && d.json.data) { applyData(d.json.data); if (["en","ru","tr"].includes(d.json.data.lang)) { lang=d.json.data.lang; try{localStorage.setItem("pr_lang",lang)}catch(e){} } try{localStorage.setItem(KEY, JSON.stringify({state,pro,view,ptab}))}catch(e){} renderForm(); onEst(); }
+      else pushSoon();
+    }
+  } catch(e){ /* no server: local mode */ }
+}
+function vAccount(){
+  let h = `<div class="card"><h2 style="margin:0 0 4px">${esc(t("acc_title"))}</h2>`;
+  if (srv.msg) h += `<p class="${srv.msg==="si_ok"||srv.msg==="acc_sent"?"okbox":"miss"}">${esc(t(srv.msg))}</p>`;
+  if (!srv.on) return h + `<p class="small">${esc(t("acc_local"))}</p></div>`;
+  if (!srv.signedIn){
+    return h + `<p class="small">${esc(t("acc_h"))}</p>
+      <form id="accf" class="row"><input class="i" id="accmail" type="email" autocomplete="email" placeholder="${esc(t("acc_email"))}" style="flex:1;min-width:220px;margin:0">
+      <button class="btn sm" type="submit">${esc(t("acc_send"))}</button></form></div>`;
+  }
+  return h + `<p>${esc(t("acc_in"))}<b>${esc(srv.email)}</b> <span class="small" id="syncmsg"></span></p>
+    <div class="row"><button class="btn sm ghost" id="accout">${esc(t("acc_out"))}</button>
+    <button class="btn sm ghost" id="accdel">${esc(t(srv.delArm?"acc_del_q":"acc_del"))}</button></div></div>`;
+}
+function bindAccount(root){
+  const f = root.querySelector("#accf");
+  if (f) f.onsubmit = async e=>{
+    e.preventDefault();
+    const r = await api("POST","/api/auth/request",{email:root.querySelector("#accmail").value, lang}).catch(()=>({status:0}));
+    srv.msg = r.ok ? "acc_sent" : (r.status===400?"acc_bad":(r.status===429?"acc_many":"acc_err"));
+    renderPro();
+  };
+  const o = root.querySelector("#accout");
+  if (o) o.onclick = async()=>{ await api("POST","/api/auth/logout").catch(()=>{}); srv.signedIn=false; srv.email=null; srv.msg=""; renderPro(); };
+  const d = root.querySelector("#accdel");
+  if (d) d.onclick = async()=>{
+    if (!srv.delArm){ srv.delArm=true; renderPro(); return; }
+    srv.delArm=false;
+    const r = await api("DELETE","/api/account").catch(()=>({ok:false}));
+    if (r.ok){ srv.signedIn=false; srv.email=null; pro={company:{},done:{},packs:[]}; try{localStorage.removeItem(KEY)}catch(e){} srv.msg="b_wiped"; }
+    else srv.msg="acc_err";
+    renderPro();
+  };
+}
+function readSigninParam(){
+  try {
+    const u = new URL(location.href); const v = u.searchParams.get("signin");
+    if (v){ srv.msg = {ok:"si_ok", expired:"si_expired", bad:"si_bad"}[v]||""; u.searchParams.delete("signin"); history.replaceState(null,"",u.pathname+u.search+u.hash); }
+  } catch(e){}
+  if (location.hash==="#pro") view="pro";
+}
+
+function renderPro(){
+  const pv = document.getElementById("pv");
+  pv.innerHTML = vAccount() + ({plan:vPlan, company:vCompany, pack:vPack, docs:vDocs, supplier:vSupplier, backup:vBackup}[ptab])();
+  bindPro(pv); bindAccount(pv);
+}
+function bindPro(pv){
+  const q = s => pv.querySelectorAll(s);
+  const gc = pv.querySelector("#gochk"); if (gc) gc.onclick = ()=>{ view="free"; renderTabs(); save(); };
+  q("input[data-step]").forEach(i=>i.onchange=()=>{ pro.done[i.dataset.step]=i.checked; save(); renderPro(); });
+  q("#cform input").forEach(i=>i.oninput=()=>{ pro.company[i.dataset.k]=i.value; save(); });
+  const ap = pv.querySelector("#addpk"); if (ap) ap.onclick=()=>{ pro.packs.push({name:"",comps:[{m:"",w:""}],food:false,hm:"none",pfas:"none"}); save(); renderPro(); };
+  const P = i => pro.packs[+i];
+  q(".pn").forEach(i=>i.oninput=()=>{ P(i.dataset.i).name=i.value; save(); });
+  q(".cm").forEach(i=>i.oninput=()=>{ P(i.dataset.i).comps[+i.dataset.j].m=i.value; save(); });
+  q(".cw").forEach(i=>i.oninput=()=>{ P(i.dataset.i).comps[+i.dataset.j].w=i.value; save(); });
+  q(".cx").forEach(b=>b.onclick=()=>{ P(b.dataset.i).comps.splice(+b.dataset.j,1); save(); renderPro(); });
+  q(".addc").forEach(b=>b.onclick=()=>{ P(b.dataset.i).comps.push({m:"",w:""}); save(); renderPro(); });
+  q(".pf").forEach(i=>i.onchange=()=>{ P(i.dataset.i).food=i.checked; save(); renderPro(); });
+  q(".ph").forEach(i=>i.onchange=()=>{ P(i.dataset.i).hm=i.value; save(); });
+  q(".pp").forEach(i=>i.onchange=()=>{ P(i.dataset.i).pfas=i.value; save(); });
+  q(".phr").forEach(i=>i.oninput=()=>{ P(i.dataset.i).hmRef=i.value; save(); });
+  q(".ppr").forEach(i=>i.oninput=()=>{ P(i.dataset.i).pfasRef=i.value; save(); });
+  q(".pdel").forEach(b=>b.onclick=()=>{ pro.packs.splice(+b.dataset.i,1); save(); renderPro(); });
+  const dp = pv.querySelector("#dpick"); if (dp) dp.onchange=()=>{ docPick=+dp.value; renderPro(); };
+  q(".cp").forEach(b=>b.onclick=async()=>{
+    const ta = document.getElementById(b.dataset.for);
+    try{ await navigator.clipboard.writeText(ta.value); b.textContent=t("copied"); }
+    catch(e){ ta.select(); }
+  });
+  const rs = pv.querySelector("#restore"); if (rs) rs.onclick=()=>{
+    const msg = pv.querySelector("#bkmsg");
+    try{ const d = JSON.parse(pv.querySelector("#bk").value); if (!d || d.v!==1 || !d.pro || !d.state) throw 0;
+      applyData(d); save(); renderForm(); msg.textContent=t("b_ok"); }
+    catch(e){ msg.textContent=t("b_bad"); }
+  };
+  const wp = pv.querySelector("#wipe"); if (wp) wp.onclick=()=>{
+    if (!wipeArm){ wipeArm=true; wp.textContent=t("b_wipe_q"); return; }
+    wipeArm=false; pro={company:{},done:{},packs:[]};
+    Object.assign(state,{est:"",dest:["DE"],chan:["amazon"],ship:["direct"],cat:[],have:[]});
+    last=null; document.getElementById("out").innerHTML="";
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    renderForm(); renderPro(); pv.querySelector(".card").insertAdjacentHTML("afterbegin",`<p class="okbox">${esc(t("b_wiped"))}</p>`);
+  };
+}
+
+document.getElementById("go").onclick = ()=>{ last = buildPlan(state); renderResult(last); save(); };
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ view=b.dataset.v; renderTabs(); if(view==="pro") renderPro(); save(); });
+document.querySelectorAll("#ptabs button").forEach(b=>b.onclick=()=>{ ptab=b.dataset.p; renderTabs(); renderPro(); save(); });
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(()=>({state, pro, view, ptab, shown: !!last}));
+async function boot(d){
+  load();
+  readSigninParam();
+  if (d && d.state) applyData(d);
+  renderForm(); onEst(); renderTabs();
+  if (view==="pro") renderPro();
+  if (d && d.shown){ last = buildPlan(state); renderResult(last); }
+  await serverInit();
+  renderTabs(); if (view==="pro") renderPro();
+}
+if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});
+</script>
+
+</body>
+</html>
