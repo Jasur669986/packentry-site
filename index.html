@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PackEntry — free packaging check for Germany and France</title>
+<title>PackEntry — free packaging check for Germany, France and Spain</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%231F6F5C%22/%3E%3Cpath%20d%3D%22M22%2082%20V24%20H62%20V82%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2270%22%20r%3D%2222%22%20fill%3D%22%2322A55B%22%20stroke%3D%22%231F6F5C%22%20stroke-width%3D%226%22/%3E%3Cpath%20d%3D%22M62%2070%20L70%2078%20L83%2062%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="A free questionnaire tool for online sellers outside the EU. The seller answers six questions about their country, sales channels and products and gets a checklist of EU packaging duties for Germany and France, each with an official source link. Clean green and white layout with English, Russian and Turkish language switches. Similar to a compliance checker or EPR registration wizard.">
+<meta name="claude:search" content="A free questionnaire tool for online sellers outside the EU. The seller answers six questions about their country, sales channels and products and gets a checklist of EU packaging duties for Germany, France and Spain, each with an official source link. Clean green and white layout with English, Russian and Turkish language switches. Similar to a compliance checker or EPR registration wizard.">
 <style>
 :root{
   --bg:#f6f5f1; --card:#ffffff; --ink:#1d2321; --muted:#5d6763; --line:#e2e0d8;
@@ -174,6 +174,7 @@ textarea.i{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:1
 const RULES = {
   version: "0.2",
   verified: "2026-12-23",
+  verifiedBy: {ES: "2026-12-24"},
   sources: {
     zsvr_ar:   {t:"ZSVR — Authorising a representative", u:"https://www.verpackungsregister.org/en/help/authorising-a-representative"},
     zsvr_ar_kb:{t:"ZSVR — Appointing an authorised representative", u:"https://www.verpackungsregister.org/en/knowledge-bases/authorising-a-representative"},
@@ -187,14 +188,19 @@ const RULES = {
     ademe_pro: {t:"ADEME — professional packaging scheme", u:"https://filieres-rep.ademe.fr/en/filieres-REP/filiere-EPRO"},
     ppwr:      {t:"Regulation (EU) 2025/40 (PPWR), EUR-Lex", u:"https://eur-lex.europa.eu/eli/reg/2025/40/oj"},
     fr_mand:   {t:"Victoris Avocat — French representative since July 2026", u:"https://www.victorisavocat.com/en/blog/france-epr-foreign-sellers-authorised-representative-unique-identifier"},
+    es_rd:     {t:"MITECO — note on producer definition and registration (RD 1055/2022)", u:"https://www.miteco.gob.es/content/dam/miteco/images/es/230616_notainscripcionrpp_tcm30-552876.pdf"},
+    es_rpp:    {t:"MITECO — Register of Product Producers, packaging section", u:"https://www.miteco.gob.es/es/calidad-y-evaluacion-ambiental/temas/prevencion-y-gestion-residuos/registro-productores-producto-seccion-envases.html"},
+    es_ecoembes:{t:"Ecoembes — FAQ for companies (authorised representative)", u:"https://www.ecoembes.com/sites/default/files/inline-files/empresas/faqs-guide.pdf"},
+    amz_es:    {t:"Amazon.es — EPR packaging requirements for sellers", u:"https://sellercentral.amazon.es/seller-forums/discussions/t/91a691c0-cc36-41a8-be62-82b498db64e9"},
+    ebay_es:   {t:"eBay — EPR when selling to Spain", u:"https://www.ebay.co.uk/help/account/regulatory/extended-producer-responsibility/extended-producer-responsibility-selling-spain?id=5460"},
     fr_guide:  {t:"France EPR guide for non-EU sellers (IDU, SYDEREP)", u:"https://eprrepresentative.com/blog/epr-compliance-france-complete-guide-non-eu-sellers-2026"},
     triman:    {t:"Triman and Info-tri labelling (France)", u:"https://www.ecosistant.eu/en/packaging-law-france/"},
     ihk_doc:   {t:"IHK — registration, DoC template (PPWR Annex VIII)", u:"https://www.ihk.de/gera/recht-und-steuern/fokus-verpackungsrecht/registrierung-systembeteiligung-und-mengenmeldungen-7159558"},
     expando:   {t:"Marketplaces and PPWR: state of enforcement", u:"https://www.expan.do/post/ppwr-marketplaces-authorised-representative-enforcement"}
   },
   // which countries are supported now
-  dest: ["DE","FR"],
-  destSoon: ["ES","IT","NL","PL","AT"],
+  dest: ["DE","FR","ES"],
+  destSoon: ["IT","NL","PL","AT"],
   // establishment groups (decision 23.12.2026)
   waitlist: {
     eu:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","CH"],
@@ -225,13 +231,13 @@ function buildPlan(a){
     const steps = [];
     const S = (id, state, title, body, src, extra) => steps.push(Object.assign({id, state, title, body, src}, extra||{}));
 
-    if (!producer){
+    if (!producer && c!=="ES"){
       S(c+"_importer","info",
         {en:"Your EU buyer is usually the packaging producer", ru:"Обычно производителем упаковки считается ваш покупатель в ЕС"},
         {en:"You sell only to an importer or distributor who brings the goods into "+cname(c,"en")+". In that case the importer normally carries the packaging registration, not you. Confirm this in writing in your contract, and be ready to give the buyer packaging data (materials, weights) and a Declaration of Conformity.",
          tr:"Yalnızca malları "+cname(c,"tr")+" getiren bir ithalatçıya veya distribütöre satış yapıyorsunuz. Bu durumda ambalaj kaydı normalde sizde değil, ithalatçıdadır. Bunu sözleşmenizde yazılı olarak teyit edin ve alıcıya ambalaj verilerini (malzemeler, ağırlıklar) ve Uygunluk Beyanı'nı vermeye hazır olun.",
          ru:"Вы продаёте только импортёру или дистрибьютору, который ввозит товар в "+cname(c,"ru")+". Тогда регистрацию упаковки обычно несёт импортёр, а не вы. Закрепите это в договоре письменно и будьте готовы передать покупателю данные об упаковке (материалы, вес) и декларацию соответствия."},
-        [c==="DE"?"zsvr_first":"fr_guide"]);
+        [({DE:"zsvr_first",FR:"fr_guide",ES:"es_rd"})[c]]);
     }
 
     if (producer && c==="DE"){
@@ -302,15 +308,51 @@ function buildPlan(a){
       }
     }
 
+    if (c==="ES"){
+      if (!producer) S("es_b2b","info",
+        {en:"In Spain you stay the producer even when you sell to an importer", ru:"В Испании производитель — вы, даже если продаёте импортёру", tr:"İspanya'da bir ithalatçıya satsanız bile üretici sizsiniz"},
+        {en:"Spain's ministry explains that a packer based outside Spain must appoint a Spanish authorised representative even when a Spanish business buys or imports the goods. Only if you do not, the duties fall on your Spanish buyer — so buyers often ask for your registration number on the invoice.",
+         ru:"Министерство Испании разъясняет: упаковщик из-за пределов Испании обязан назначить испанского уполномоченного представителя, даже если товар покупает или ввозит испанская компания. Только если вы этого не сделали, обязанности ложатся на вашего испанского покупателя, поэтому покупатели часто просят указывать ваш номер регистрации в счёте.",
+         tr:"İspanya bakanlığının açıklamasına göre, İspanya dışındaki bir paketleyici, ürünleri bir İspanyol şirketi satın alsa veya ithal etse bile İspanyol yetkili temsilci atamak zorundadır. Atamazsanız yükümlülükler İspanyol alıcınıza geçer; bu yüzden alıcılar faturada kayıt numaranızı ister."},
+        ["es_rd"]);
+      if (producer) S("es_role","info",
+        {en:"You are the producer in Spain", ru:"В Испании производитель — вы", tr:"İspanya'da üretici sizsiniz"},
+        {en:"Spain's packaging decree (Royal Decree 1055/2022) also applies to companies outside Spain that sell packaged goods there, including online sellers. Germany or France numbers do not cover Spain.",
+         ru:"Королевский декрет Испании об упаковке (RD 1055/2022) действует и для компаний вне Испании, которые продают туда товары в упаковке, в том числе онлайн. Номера Германии и Франции Испанию не покрывают.",
+         tr:"İspanya'nın ambalaj kararnamesi (RD 1055/2022), İspanya'ya ambalajlı ürün satan yurt dışı şirketler için de geçerlidir; çevrim içi satıcılar dahil. Almanya veya Fransa numaraları İspanya'yı kapsamaz."},
+        ["es_rd","amz_es"]);
+      S("es_ar", has("es_ar")?"ok":"todo",
+        {en:"Appoint an authorised representative in Spain", ru:"Назначить уполномоченного представителя в Испании", tr:"İspanya'da yetkili temsilci atayın"},
+        {en:"Producers based in another EU country or outside the EU must appoint a person or company in Spain as their authorised representative. The representative registers you and files the reports. Without one, a Spanish buyer or the marketplace takes over the duties, and marketplaces then block you or charge you.",
+         ru:"Производители из другой страны ЕС или из-за пределов ЕС обязаны назначить в Испании человека или компанию уполномоченным представителем. Представитель регистрирует вас и подаёт отчёты. Если его нет, обязанности переходят к испанскому покупателю или к площадке, и площадка блокирует вас или берёт плату.",
+         tr:"Başka bir AB ülkesinde veya AB dışında bulunan üreticiler, İspanya'da bir kişiyi veya şirketi yetkili temsilci olarak atamak zorundadır. Temsilci sizi kaydeder ve raporları verir. Temsilci yoksa yükümlülükler İspanyol alıcıya veya pazaryerine geçer; pazaryeri de sizi engeller veya ücret keser."},
+        ["es_rd","es_ecoembes"], {cost:{en:"Market price varies; compare several providers",ru:"Цены на рынке разные, сравните несколько исполнителей",tr:"Piyasa fiyatları değişir; birkaç sağlayıcıyı karşılaştırın"}});
+      S("es_reg", has("es_reg")?"ok":"todo",
+        {en:"Register in the Register of Product Producers (packaging section)", ru:"Регистрация в Реестре производителей продукции (раздел «упаковка»)", tr:"Ürün Üreticileri Sicili'ne kayıt (ambalaj bölümü)"},
+        {en:"The national register is run by the Spanish environment ministry (MITECO). A producer from abroad needs a Spanish tax number (NIF), and the representative registers you before you sell. You then report the packaging you placed on the Spanish market every year.",
+         ru:"Государственный реестр ведёт Министерство экологии Испании (MITECO). Производителю из-за рубежа нужен испанский налоговый номер (NIF), а регистрирует вас представитель — до начала продаж. Потом каждый год нужно сообщать, сколько упаковки вы выпустили на рынок Испании.",
+         tr:"Ulusal sicili İspanya Çevre Bakanlığı (MITECO) tutar. Yurt dışındaki bir üreticinin İspanyol vergi numarasına (NIF) ihtiyacı vardır; satıştan önce sizi temsilciniz kaydeder. Ardından her yıl İspanya pazarına sürdüğünüz ambalaj miktarını bildirirsiniz."},
+        ["es_rpp","es_rd"]);
+      S("es_scrap","todo",
+        {en:"Join a collective EPR scheme for your packaging", ru:"Вступить в коллективную систему переработки упаковки", tr:"Ambalajınız için toplu bir EPR sistemine katılın"},
+        {en:"Besides the register, you join a collective scheme that handles recycling and charges fees by weight and material: for household packaging usually Ecoembes, for glass Ecovidrio. Commercial and industrial packaging is covered too.",
+         ru:"Кроме реестра, нужно вступить в коллективную систему, которая занимается переработкой и берёт взносы по весу и материалу: для бытовой упаковки обычно Ecoembes, для стекла — Ecovidrio. Коммерческая и промышленная упаковка тоже входит.",
+         tr:"Sicilin yanında, geri dönüşümü yürüten ve ağırlığa ve malzemeye göre ücret alan toplu bir sisteme katılırsınız: hane ambalajı için genellikle Ecoembes, cam için Ecovidrio. Ticari ve endüstriyel ambalaj da kapsama girer."},
+        ["es_ecoembes","es_rpp"], {cost:{en:"Fees by weight and material",ru:"Взносы по весу и материалу",tr:"Ağırlık ve malzemeye göre ücret"}});
+    }
+
     // Marketplaces
+
     if (producer){
       const mk = [];
-      if (ch("amazon")) mk.push(c==="DE"
-        ? {en:"Amazon.de: enter your LUCID number in the EPR compliance portal.", ru:"Amazon.de: внесите номер LUCID в портал соответствия EPR."}
-        : {en:"Amazon.fr: enter the IDU for each EPR stream; non-compliant listings are suspended and Amazon recovers eco-contributions.", ru:"Amazon.fr: внесите IDU по каждому потоку EPR; несоответствующие карточки блокируются, а Amazon удерживает эко-взносы."});
+      if (ch("amazon")) mk.push(({
+        DE: {en:"Amazon.de: enter your LUCID number in the EPR compliance portal.", ru:"Amazon.de: внесите номер LUCID в портал соответствия EPR."},
+        FR: {en:"Amazon.fr: enter the IDU for each EPR stream; non-compliant listings are suspended and Amazon recovers eco-contributions.", ru:"Amazon.fr: внесите IDU по каждому потоку EPR; несоответствующие карточки блокируются, а Amazon удерживает эко-взносы."},
+        ES: {en:"Amazon.es: sellers not established in Spain enter their Spanish packaging registration number in the EPR compliance portal; without it Amazon enrols you in its paid Pay on Behalf service or blocks listings.", ru:"Amazon.es: продавцы без компании в Испании вносят испанский номер регистрации упаковки в портал EPR; без него Amazon подключает платную услугу Pay on Behalf или блокирует карточки.", tr:"Amazon.es: İspanya'da yerleşik olmayan satıcılar İspanyol ambalaj kayıt numarasını EPR uyumluluk portalına girer; bu olmadan Amazon sizi ücretli Pay on Behalf hizmetine dahil eder veya ilanları engeller."}
+      })[c]);
       if (ch("ebay")) mk.push({en:"eBay: give a packaging EPR number for every country where you are the producer; without it the listing may be hidden in that country.",
                                ru:"eBay: укажите номер EPR на упаковку для каждой страны, где вы производитель; без него карточка может быть скрыта в этой стране."});
-      if (ch("kaufland")) mk.push(c==="FR"
+      if (ch("kaufland") && c!=="ES") mk.push(c==="FR"
         ? {en:"Kaufland.fr: enter the IDU per category in the Seller Portal (Shop settings → EPR compliance).", ru:"Kaufland.fr: внесите IDU по каждой категории в Seller Portal (настройки магазина → EPR)."}
         : {en:"Kaufland.de: collects packaging registration numbers.", ru:"Kaufland.de: собирает номера регистрации упаковки."});
       if (ch("other_mp")) mk.push({en:"Other marketplaces (Cdiscount, ManoMano, Fnac, Allegro…): under PPWR Article 45 they collect your registration number plus a self-certification.",
@@ -319,8 +361,8 @@ function buildPlan(a){
                               ru:"Свой сайт: обязанности те же, но площадка вас не проверяет — штрафы приходят напрямую от властей."});
       if (mk.length){
         const mkSrc = [];
-        if (ch("amazon")) mkSrc.push(c==="DE"?"amz_de":"amz_fr");
-        if (ch("ebay")) mkSrc.push("ebay");
+        if (ch("amazon")) mkSrc.push(({DE:"amz_de",FR:"amz_fr",ES:"amz_es"})[c]);
+        if (ch("ebay")) mkSrc.push(c==="ES"?"ebay_es":"ebay");
         if (ch("kaufland") && c==="FR") mkSrc.push("kaufland_fr");
         if (ch("other_mp") || ch("kaufland")) mkSrc.push("expando");
         S(c.toLowerCase()+"_mp","todo",
@@ -343,7 +385,7 @@ function buildPlan(a){
        ru:"PPWR требует декларацию соответствия с технической документацией (материалы, вещества, вес). Образец — в приложении VIII регламента. Мы готовим черновик по вашим данным — подписываете только вы."},
       ["ihk_doc","ppwr"]);
 
-    res.countries.push({code:c, producer, steps});
+    res.countries.push({code:c, producer: producer || c==="ES", steps});
   }
   res.todo = res.countries.reduce((n,c)=>n+c.steps.filter(s=>s.state==="todo").length,0);
   res.ok   = res.countries.reduce((n,c)=>n+c.steps.filter(s=>s.state==="ok").length,0);
@@ -352,7 +394,8 @@ function buildPlan(a){
 
 const NAMES = {
   DE:{en:"Germany",ru:"Германия",ru_in:"Германию",tr_in:"Almanya'ya"},
-  FR:{en:"France",ru:"Франция",ru_in:"Францию",tr_in:"Fransa'ya"}
+  FR:{en:"France",ru:"Франция",ru_in:"Францию",tr_in:"Fransa'ya"},
+  ES:{en:"Spain",ru:"Испания",ru_in:"Испанию",tr_in:"İspanya'ya"}
 };
 function cname(c,l){ const n=NAMES[c]; if(!n) return c; return l==="ru"? n.ru_in : (l==="tr"? n.tr_in : n.en); }
 const CATS = {
@@ -373,7 +416,7 @@ if (typeof module!=="undefined") module.exports = {buildPlan, RULES};
 /* ===== UI ===== */
 const I18N = {
   en:{
-    h1:"Can you keep selling packaged goods in Germany and France?",
+    h1:"Can you keep selling packaged goods in Germany, France and Spain?",
     sub:"Since 12 August 2026 the EU packaging regulation (PPWR) makes marketplaces check every seller. Answer 6 questions and get your list of duties — with official sources for every point.",
     b1:"Free check · 2 minutes", b2:"Sources for every step", b3:"Rules checked: ",
     q1:"Where is your company registered?", q1h:"The country of your company or sole-trader registration.",
@@ -386,7 +429,7 @@ const I18N = {
     soon:"soon",
     ship_direct:"I ship from abroad straight to customers", ship_warehouse:"From a warehouse in that country (e.g. FBA)", ship_importer:"I sell only to an importer / distributor there",
     ch_amazon:"Amazon", ch_ebay:"eBay", ch_kaufland:"Kaufland", ch_other_mp:"Other marketplaces", ch_own:"Own website", ch_b2b:"Wholesale (B2B)",
-    h_de_lucid:"LUCID number (Germany)", h_de_ar:"Representative in Germany", h_fr_idu:"IDU for packaging (France)", h_fr_mand:"Representative in France", h_doc:"Declaration of Conformity",
+    h_de_lucid:"LUCID number (Germany)", h_de_ar:"Representative in Germany", h_fr_idu:"IDU for packaging (France)", h_fr_mand:"Representative in France", h_es_reg:"Spanish packaging registration", h_es_ar:"Representative in Spain", h_doc:"Declaration of Conformity",
     res_title:"Your packaging duties", todo:" to do", done:" done",
     role_p:"You count as the producer of the packaging here.", role_i:"You probably do not count as the producer here.",
     src:"Sources:", checked:"Checked ", cost:"Price guide (estimate): ",
@@ -404,9 +447,9 @@ const I18N = {
     foot:"PackEntry is an information tool, not legal advice. Rules come from official registers, regulators and marketplace help pages, each with its link and check date. Always confirm with your representative before you act.",
     other_c:"Other country"
   },
-  tr:{"h1": "Almanya ve Fransa'da ambalajlı ürün satmaya devam edebilir misiniz?", "sub": "12 Ağustos 2026'dan beri AB ambalaj tüzüğü (PPWR), pazaryerlerinin her satıcıyı kontrol etmesini zorunlu kılıyor. 6 soruyu yanıtlayın ve yükümlülük listenizi alın — her madde için resmî kaynakla.", "b1": "Ücretsiz kontrol · 2 dakika", "b2": "Her adım için kaynak", "b3": "Kurallar kontrol edildi: ", "q1": "Şirketiniz nerede kayıtlı?", "q1h": "Şirketinizin veya şahıs işletmenizin kayıtlı olduğu ülke.", "q2": "Müşterileriniz ürünleri nerede teslim alıyor?", "q2h": "Yakında başka ülkeler de eklenecek.", "q3": "Nerede satış yapıyorsunuz?", "q4": "Ürünler müşterilere nasıl ulaşıyor?", "q5": "Ne satıyorsunuz?", "q5h": "Bazı ürün türlerinin ambalaja ek olarak kendi kuralları vardır.", "q6": "Şu anda nelere sahipsiniz?", "q6h": "Emin değilseniz boş bırakın.", "go": "Yükümlülüklerimi göster", "e_est": "Ülkenizi seçin.", "e_dest": "En az bir ülke seçin.", "e_ship": "Ürünlerin müşterilere nasıl ulaştığını seçin.", "soon": "yakında", "ship_direct": "Yurt dışından doğrudan müşterilere gönderiyorum", "ship_warehouse": "O ülkedeki bir depodan (ör. FBA)", "ship_importer": "Yalnızca oradaki bir ithalatçıya / distribütöre satıyorum", "ch_amazon": "Amazon", "ch_ebay": "eBay", "ch_kaufland": "Kaufland", "ch_other_mp": "Diğer pazaryerleri", "ch_own": "Kendi web sitem", "ch_b2b": "Toptan (B2B)", "h_de_lucid": "LUCID numarası (Almanya)", "h_de_ar": "Almanya'da temsilci", "h_fr_idu": "Ambalaj IDU numarası (Fransa)", "h_fr_mand": "Fransa'da temsilci", "h_doc": "Uygunluk Beyanı", "res_title": "Ambalaj yükümlülükleriniz", "todo": " yapılacak", "done": " tamam", "role_p": "Burada ambalajın üreticisi sayılıyorsunuz.", "role_i": "Burada büyük olasılıkla üretici sayılmıyorsunuz.", "src": "Kaynaklar:", "checked": "Kontrol tarihi: ", "cost": "Fiyat rehberi (tahmin): ", "plans_t": "İşi bize bırakın", "plans_s": "Tam hizmet hazırlanıyor. Planlanan fiyatlar:", "p1": "Ücretsiz", "p1a": "Bu yükümlülük haritası", "p1b": "Bir kural değiştiğinde bildirim", "p2": "aylık 19 $'dan", "p2a": "Mağazanız için adım adım plan", "p2b": "Süreler ve hatırlatmalar", "p2c": "Pazaryerleri için öz beyan metni", "p3": "aylık 49 $'dan", "p3a": "Uygunluk Beyanı taslakları", "p3b": "Fabrikanız için ambalaj veri formu", "p3c": "Kontrol edilmiş temsilci listesi", "again": "Yanıtları değiştir", "print": "PDF olarak kaydet", "wl_title": "Ülkeniz için henüz açılmadık", "wl_eu": "AB, AEA, İsviçre ve Birleşik Krallık dışındaki satıcılarla başlıyoruz. Ülkenizdeki satıcıları bir sonraki aşamada ekleyeceğiz.", "wl_uk": "AB ve Birleşik Krallık dışındaki satıcılarla başlıyoruz. Birleşik Krallık'taki satıcıları bir sonraki aşamada ekleyeceğiz.", "wl_cn": "Anakara Çin, Hong Kong ve Makao'daki satıcıları yerel hukuki incelemeden sonra ekleyeceğiz. Bu bizim bir sonraki büyük adımımız.", "bl_title": "Bu ülkedeki satıcılara hizmet veremiyoruz", "bl_text": "Yaptırımlar ve ödeme kısıtlamaları nedeniyle bu hizmeti ülkenizde sunamıyoruz.", "foot": "PackEntry bir bilgi aracıdır, hukuki danışmanlık değildir. Kurallar resmî sicillerden, düzenleyicilerden ve pazaryeri yardım sayfalarından alınır; her birinin bağlantısı ve kontrol tarihi vardır. Harekete geçmeden önce mutlaka temsilcinizle teyit edin.", "other_c": "Diğer ülke"},
+  tr:{"h1": "Almanya, Fransa ve İspanya'da ambalajlı ürün satmaya devam edebilir misiniz?", "sub": "12 Ağustos 2026'dan beri AB ambalaj tüzüğü (PPWR), pazaryerlerinin her satıcıyı kontrol etmesini zorunlu kılıyor. 6 soruyu yanıtlayın ve yükümlülük listenizi alın — her madde için resmî kaynakla.", "b1": "Ücretsiz kontrol · 2 dakika", "b2": "Her adım için kaynak", "b3": "Kurallar kontrol edildi: ", "q1": "Şirketiniz nerede kayıtlı?", "q1h": "Şirketinizin veya şahıs işletmenizin kayıtlı olduğu ülke.", "q2": "Müşterileriniz ürünleri nerede teslim alıyor?", "q2h": "Yakında başka ülkeler de eklenecek.", "q3": "Nerede satış yapıyorsunuz?", "q4": "Ürünler müşterilere nasıl ulaşıyor?", "q5": "Ne satıyorsunuz?", "q5h": "Bazı ürün türlerinin ambalaja ek olarak kendi kuralları vardır.", "q6": "Şu anda nelere sahipsiniz?", "q6h": "Emin değilseniz boş bırakın.", "go": "Yükümlülüklerimi göster", "e_est": "Ülkenizi seçin.", "e_dest": "En az bir ülke seçin.", "e_ship": "Ürünlerin müşterilere nasıl ulaştığını seçin.", "soon": "yakında", "ship_direct": "Yurt dışından doğrudan müşterilere gönderiyorum", "ship_warehouse": "O ülkedeki bir depodan (ör. FBA)", "ship_importer": "Yalnızca oradaki bir ithalatçıya / distribütöre satıyorum", "ch_amazon": "Amazon", "ch_ebay": "eBay", "ch_kaufland": "Kaufland", "ch_other_mp": "Diğer pazaryerleri", "ch_own": "Kendi web sitem", "ch_b2b": "Toptan (B2B)", "h_de_lucid": "LUCID numarası (Almanya)", "h_de_ar": "Almanya'da temsilci", "h_fr_idu": "Ambalaj IDU numarası (Fransa)", "h_fr_mand": "Fransa'da temsilci", "h_es_reg": "İspanya ambalaj kaydı", "h_es_ar": "İspanya'da temsilci", "h_doc": "Uygunluk Beyanı", "res_title": "Ambalaj yükümlülükleriniz", "todo": " yapılacak", "done": " tamam", "role_p": "Burada ambalajın üreticisi sayılıyorsunuz.", "role_i": "Burada büyük olasılıkla üretici sayılmıyorsunuz.", "src": "Kaynaklar:", "checked": "Kontrol tarihi: ", "cost": "Fiyat rehberi (tahmin): ", "plans_t": "İşi bize bırakın", "plans_s": "Tam hizmet hazırlanıyor. Planlanan fiyatlar:", "p1": "Ücretsiz", "p1a": "Bu yükümlülük haritası", "p1b": "Bir kural değiştiğinde bildirim", "p2": "aylık 19 $'dan", "p2a": "Mağazanız için adım adım plan", "p2b": "Süreler ve hatırlatmalar", "p2c": "Pazaryerleri için öz beyan metni", "p3": "aylık 49 $'dan", "p3a": "Uygunluk Beyanı taslakları", "p3b": "Fabrikanız için ambalaj veri formu", "p3c": "Kontrol edilmiş temsilci listesi", "again": "Yanıtları değiştir", "print": "PDF olarak kaydet", "wl_title": "Ülkeniz için henüz açılmadık", "wl_eu": "AB, AEA, İsviçre ve Birleşik Krallık dışındaki satıcılarla başlıyoruz. Ülkenizdeki satıcıları bir sonraki aşamada ekleyeceğiz.", "wl_uk": "AB ve Birleşik Krallık dışındaki satıcılarla başlıyoruz. Birleşik Krallık'taki satıcıları bir sonraki aşamada ekleyeceğiz.", "wl_cn": "Anakara Çin, Hong Kong ve Makao'daki satıcıları yerel hukuki incelemeden sonra ekleyeceğiz. Bu bizim bir sonraki büyük adımımız.", "bl_title": "Bu ülkedeki satıcılara hizmet veremiyoruz", "bl_text": "Yaptırımlar ve ödeme kısıtlamaları nedeniyle bu hizmeti ülkenizde sunamıyoruz.", "foot": "PackEntry bir bilgi aracıdır, hukuki danışmanlık değildir. Kurallar resmî sicillerden, düzenleyicilerden ve pazaryeri yardım sayfalarından alınır; her birinin bağlantısı ve kontrol tarihi vardır. Harekete geçmeden önce mutlaka temsilcinizle teyit edin.", "other_c": "Diğer ülke"},
   ru:{
-    h1:"Сможете ли вы дальше продавать товары в упаковке в Германии и Франции?",
+    h1:"Сможете ли вы дальше продавать товары в упаковке в Германии, Франции и Испании?",
     sub:"С 12 августа 2026 регламент ЕС об упаковке (PPWR) обязывает площадки проверять каждого продавца. Ответьте на 6 вопросов и получите список обязанностей — с официальным источником к каждому пункту.",
     b1:"Бесплатная проверка · 2 минуты", b2:"Источник к каждому шагу", b3:"Правила проверены: ",
     q1:"Где зарегистрирована ваша компания?", q1h:"Страна регистрации компании или ИП.",
@@ -419,7 +462,7 @@ const I18N = {
     soon:"скоро",
     ship_direct:"Отправляю из-за рубежа прямо покупателям", ship_warehouse:"Со склада в этой стране (например, FBA)", ship_importer:"Продаю только импортёру / дистрибьютору там",
     ch_amazon:"Amazon", ch_ebay:"eBay", ch_kaufland:"Kaufland", ch_other_mp:"Другие маркетплейсы", ch_own:"Свой сайт", ch_b2b:"Опт (B2B)",
-    h_de_lucid:"Номер LUCID (Германия)", h_de_ar:"Представитель в Германии", h_fr_idu:"IDU на упаковку (Франция)", h_fr_mand:"Представитель во Франции", h_doc:"Декларация соответствия",
+    h_de_lucid:"Номер LUCID (Германия)", h_de_ar:"Представитель в Германии", h_fr_idu:"IDU на упаковку (Франция)", h_fr_mand:"Представитель во Франции", h_es_reg:"Регистрация упаковки в Испании", h_es_ar:"Представитель в Испании", h_doc:"Декларация соответствия",
     res_title:"Ваши обязанности по упаковке", todo:" сделать", done:" готово",
     role_p:"Здесь вы считаетесь производителем упаковки.", role_i:"Здесь вы, скорее всего, не считаетесь производителем.",
     src:"Источники:", checked:"Проверено ", cost:"Ориентир по цене (оценка): ",
@@ -458,7 +501,7 @@ const COUNTRIES = [
 ];
 const CT_TR = {"UZ": "Özbekistan", "KZ": "Kazakistan", "KG": "Kırgızistan", "TJ": "Tacikistan", "TR": "Türkiye", "US": "Amerika Birleşik Devletleri", "CA": "Kanada", "IN": "Hindistan", "PK": "Pakistan", "BD": "Bangladeş", "VN": "Vietnam", "TH": "Tayland", "ID": "Endonezya", "MY": "Malezya", "PH": "Filipinler", "TW": "Tayvan", "KR": "Güney Kore", "JP": "Japonya", "AE": "Birleşik Arap Emirlikleri", "IL": "İsrail", "EG": "Mısır", "MA": "Fas", "TN": "Tunus", "UA": "Ukrayna", "GE": "Gürcistan", "AM": "Ermenistan", "AZ": "Azerbaycan", "MD": "Moldova", "RS": "Sırbistan", "MK": "Kuzey Makedonya", "BA": "Bosna-Hersek", "AL": "Arnavutluk", "BR": "Brezilya", "MX": "Meksika", "AU": "Avustralya", "NZ": "Yeni Zelanda", "GB": "Birleşik Krallık", "CN": "Çin (anakara)", "HK": "Hong Kong", "MO": "Makao", "DE": "Almanya", "FR": "Fransa", "IT": "İtalya", "ES": "İspanya", "PL": "Polonya", "NL": "Hollanda", "CZ": "Çekya", "SE": "İsveç", "AT": "Avusturya", "BE": "Belçika", "PT": "Portekiz", "RO": "Romanya", "GR": "Yunanistan", "HU": "Macaristan", "BG": "Bulgaristan", "DK": "Danimarka", "FI": "Finlandiya", "IE": "İrlanda", "SK": "Slovakya", "SI": "Slovenya", "HR": "Hırvatistan", "LT": "Litvanya", "LV": "Letonya", "EE": "Estonya", "CY": "Kıbrıs", "MT": "Malta", "LU": "Lüksemburg", "NO": "Norveç", "IS": "İzlanda", "LI": "Lihtenştayn", "CH": "İsviçre", "RU": "Rusya", "BY": "Belarus", "IR": "İran", "XX": "Diğer ülke"};
 COUNTRIES.forEach(c=>c[3]=CT_TR[c[0]]);
-const DESTS = [["DE",1],["FR",1],["ES",0],["IT",0],["NL",0],["PL",0],["AT",0]];
+const DESTS = [["DE",1],["FR",1],["ES",1],["IT",0],["NL",0],["PL",0],["AT",0]];
 const DEST_NAMES = {DE:["Germany","Германия","Almanya"],FR:["France","Франция","Fransa"],ES:["Spain","Испания","İspanya"],IT:["Italy","Италия","İtalya"],NL:["Netherlands","Нидерланды","Hollanda"],PL:["Poland","Польша","Polonya"],AT:["Austria","Австрия","Avusturya"]};
 const LI = ()=> ({ru:1,tr:2})[lang]||0;
 const dn = c => DEST_NAMES[c][LI()];
@@ -492,7 +535,7 @@ function renderForm(){
   chips(document.getElementById("chan"),"chan", ["amazon","ebay","kaufland","other_mp","own","b2b"].map(k=>[k,t("ch_"+k)]));
   chips(document.getElementById("ship"),"ship", ["direct","warehouse","importer"].map(k=>[k,t("ship_"+k)]));
   chips(document.getElementById("cat"),"cat", Object.keys(CATS).map(k=>[k, catName(k,lang)]));
-  chips(document.getElementById("have"),"have", ["de_lucid","de_ar","fr_idu","fr_mand","doc"].map(k=>[k,t("h_"+k)]));
+  chips(document.getElementById("have"),"have", ["de_lucid","de_ar","fr_idu","fr_mand","es_reg","es_ar","doc"].map(k=>[k,t("h_"+k)]));
 }
 
 function srcLinks(ids){
@@ -524,7 +567,7 @@ function renderResult(r){
       h += `<div class="step"><div class="mark ${s.state}">${mark(s.state)}</div><div>
         <h4>${esc(T(s.title,lang))}</h4>${body}
         ${s.cost?`<div class="meta">${esc(t("cost"))}${esc(T(s.cost,lang))}</div>`:""}
-        <div class="meta">${esc(t("src"))} ${srcLinks(s.src)} · ${esc(t("checked"))}${fmtDate(RULES.verified)}</div>
+        <div class="meta">${esc(t("src"))} ${srcLinks(s.src)} · ${esc(t("checked"))}${fmtDate((RULES.verifiedBy||{})[c.code]||RULES.verified)}</div>
       </div></div>`;
     }
     h += `</div>`;
@@ -548,7 +591,7 @@ Object.assign(I18N.en,{
   need_check:"First fill in the free check — your plan is built from it.", go_check:"Go to the free check",
   progress:"Progress", of:" of ", steps_done:" steps done", remind:"Email reminders will start after launch.",
   c_name:"Company legal name", c_addr:"Full address", c_country:"Country", c_signer:"Person who signs documents", c_role:"Their position",
-  c_email:"Email for factory replies", c_lucid:"LUCID number (Germany)", c_idu:"IDU for packaging (France)", c_derep:"Representative in Germany (company name)", c_frrep:"Representative in France (company name)",
+  c_email:"Email for factory replies", c_lucid:"LUCID number (Germany)", c_idu:"IDU for packaging (France)", c_derep:"Representative in Germany (company name)", c_frrep:"Representative in France (company name)", c_esreg:"Packaging registration number (Spain)", c_esrep:"Representative in Spain (company name)",
   saved:"Saved in this browser",
   p_add:"Add packaging", p_name:"Packaging name", p_name_h:"For example: “Shipping box for kids' raincoat”",
   p_comp:"Parts of the packaging", p_mat:"Material", p_w:"Weight, g", p_addc:"Add part",
@@ -566,7 +609,7 @@ Object.assign(I18N.en,{
   b_wipe:"Delete all my data on this device", b_wipe_q:"Press again to confirm deletion", b_wiped:"Deleted.",
   lt_ru:"Russian is available for your country.", lt_switch:"Switch to Russian"
 });
-I18N.tr = Object.assign(I18N.tr, {"tab_free": "Ücretsiz kontrol", "tab_pro": "Çalışma alanım", "pro_demo": "Ücretli çalışma alanının önizlemesi. Verileriniz yalnızca bu cihazdaki bu tarayıcıda kalır. Başka bir cihaza taşımak için Yedek'i kullanın.", "pt_plan": "Planım", "pt_company": "Şirket", "pt_pack": "Ambalaj", "pt_docs": "Belgeler", "pt_supplier": "Fabrika talebi", "pt_backup": "Yedek", "need_check": "Önce ücretsiz kontrolü doldurun — planınız ona göre oluşturulur.", "go_check": "Ücretsiz kontrole git", "progress": "İlerleme", "of": " / ", "steps_done": " adım tamamlandı", "remind": "E-posta hatırlatmaları lansmandan sonra başlayacak.", "c_name": "Şirketin resmî unvanı", "c_addr": "Tam adres", "c_country": "Ülke", "c_signer": "Belgeleri imzalayan kişi", "c_role": "Görevi", "c_email": "Fabrika yanıtları için e-posta", "c_lucid": "LUCID numarası (Almanya)", "c_idu": "Ambalaj IDU numarası (Fransa)", "c_derep": "Almanya'daki temsilci (şirket adı)", "c_frrep": "Fransa'daki temsilci (şirket adı)", "saved": "Bu tarayıcıya kaydedildi", "p_add": "Ambalaj ekle", "p_name": "Ambalaj adı", "p_name_h": "Örneğin: “Çocuk yağmurluğu için kargo kutusu”", "p_comp": "Ambalaj parçaları", "p_mat": "Malzeme", "p_w": "Ağırlık, g", "p_addc": "Parça ekle", "p_food": "Bu ambalaj gıdaya temas ediyor", "p_hm": "Ağır metaller için kanıt (kurşun, kadmiyum, cıva, krom VI — toplam ≤ 100 mg/kg)", "p_pfas": "PFAS için kanıt (yalnızca gıdaya temas eden ambalaj)", "ev_none": "Henüz kanıt yok", "ev_sup": "Tedarikçi beyanı", "ev_lab": "Laboratuvar test raporu", "p_ref": "Belge numarası veya tarihi", "p_del": "Sil", "p_empty": "Henüz ambalaj yok. Kullandığınız ambalajı ekleyin.", "d_doc": "Uygunluk Beyanı (taslak)", "d_pick": "Ambalaj", "d_missing": "Henüz taslak oluşturulamıyor. Eksik olanlar:", "m_name": "ambalaj adı", "m_comp": "malzemesi ve ağırlığı girilmiş en az bir parça", "m_hm": "ağır metaller için kanıt", "m_pfas": "PFAS için kanıt", "m_company": "şirket adı ve adresi (Şirket sekmesi)", "m_signer": "imzalayan kişi (Şirket sekmesi)", "d_ready": "Taslak hazır. VIII. ekteki resmî örnekle karşılaştırın, ardından kendiniz imzalayın. Kanıt belgelerini saklayın: yetkililer isteyebilir.", "d_self": "Pazaryerleri için öz beyan (PPWR 45. madde)", "d_self_h": "Pazaryerlerinin bunun için genellikle kendi onay kutusu veya formu vardır. Bu metni kayıtlarınızda saklayın.", "d_noc": "Planınızdaki hiçbir ülke bunu gerektirmiyor.", "copy": "Kopyala", "copied": "Kopyalandı", "s_title": "Fabrikanıza talep", "s_h": "Bunu fabrikaya İngilizce ve Çince gönderin. Yalnızca ambalaj verilerini ister — kişisel veri istemez.", "b_title": "Yedek", "b_h": "Bu kodu kopyalayıp saklayın ya da başka bir cihaza yapıştırıp Geri yükle'ye basın.", "b_restore": "Geri yükle", "b_bad": "Bu kod geçerli değil.", "b_ok": "Geri yüklendi.", "b_wipe": "Bu cihazdaki tüm verilerimi sil", "b_wipe_q": "Silmeyi onaylamak için tekrar basın", "b_wiped": "Silindi.", "lt_ru": "", "lt_switch": ""});
+I18N.tr = Object.assign(I18N.tr, {"tab_free": "Ücretsiz kontrol", "tab_pro": "Çalışma alanım", "pro_demo": "Ücretli çalışma alanının önizlemesi. Verileriniz yalnızca bu cihazdaki bu tarayıcıda kalır. Başka bir cihaza taşımak için Yedek'i kullanın.", "pt_plan": "Planım", "pt_company": "Şirket", "pt_pack": "Ambalaj", "pt_docs": "Belgeler", "pt_supplier": "Fabrika talebi", "pt_backup": "Yedek", "need_check": "Önce ücretsiz kontrolü doldurun — planınız ona göre oluşturulur.", "go_check": "Ücretsiz kontrole git", "progress": "İlerleme", "of": " / ", "steps_done": " adım tamamlandı", "remind": "E-posta hatırlatmaları lansmandan sonra başlayacak.", "c_name": "Şirketin resmî unvanı", "c_addr": "Tam adres", "c_country": "Ülke", "c_signer": "Belgeleri imzalayan kişi", "c_role": "Görevi", "c_email": "Fabrika yanıtları için e-posta", "c_lucid": "LUCID numarası (Almanya)", "c_idu": "Ambalaj IDU numarası (Fransa)", "c_derep": "Almanya'daki temsilci (şirket adı)", "c_frrep": "Fransa'daki temsilci (şirket adı)", "c_esreg": "Ambalaj kayıt numarası (İspanya)", "c_esrep": "İspanya'daki temsilci (şirket adı)", "saved": "Bu tarayıcıya kaydedildi", "p_add": "Ambalaj ekle", "p_name": "Ambalaj adı", "p_name_h": "Örneğin: “Çocuk yağmurluğu için kargo kutusu”", "p_comp": "Ambalaj parçaları", "p_mat": "Malzeme", "p_w": "Ağırlık, g", "p_addc": "Parça ekle", "p_food": "Bu ambalaj gıdaya temas ediyor", "p_hm": "Ağır metaller için kanıt (kurşun, kadmiyum, cıva, krom VI — toplam ≤ 100 mg/kg)", "p_pfas": "PFAS için kanıt (yalnızca gıdaya temas eden ambalaj)", "ev_none": "Henüz kanıt yok", "ev_sup": "Tedarikçi beyanı", "ev_lab": "Laboratuvar test raporu", "p_ref": "Belge numarası veya tarihi", "p_del": "Sil", "p_empty": "Henüz ambalaj yok. Kullandığınız ambalajı ekleyin.", "d_doc": "Uygunluk Beyanı (taslak)", "d_pick": "Ambalaj", "d_missing": "Henüz taslak oluşturulamıyor. Eksik olanlar:", "m_name": "ambalaj adı", "m_comp": "malzemesi ve ağırlığı girilmiş en az bir parça", "m_hm": "ağır metaller için kanıt", "m_pfas": "PFAS için kanıt", "m_company": "şirket adı ve adresi (Şirket sekmesi)", "m_signer": "imzalayan kişi (Şirket sekmesi)", "d_ready": "Taslak hazır. VIII. ekteki resmî örnekle karşılaştırın, ardından kendiniz imzalayın. Kanıt belgelerini saklayın: yetkililer isteyebilir.", "d_self": "Pazaryerleri için öz beyan (PPWR 45. madde)", "d_self_h": "Pazaryerlerinin bunun için genellikle kendi onay kutusu veya formu vardır. Bu metni kayıtlarınızda saklayın.", "d_noc": "Planınızdaki hiçbir ülke bunu gerektirmiyor.", "copy": "Kopyala", "copied": "Kopyalandı", "s_title": "Fabrikanıza talep", "s_h": "Bunu fabrikaya İngilizce ve Çince gönderin. Yalnızca ambalaj verilerini ister — kişisel veri istemez.", "b_title": "Yedek", "b_h": "Bu kodu kopyalayıp saklayın ya da başka bir cihaza yapıştırıp Geri yükle'ye basın.", "b_restore": "Geri yükle", "b_bad": "Bu kod geçerli değil.", "b_ok": "Geri yüklendi.", "b_wipe": "Bu cihazdaki tüm verilerimi sil", "b_wipe_q": "Silmeyi onaylamak için tekrar basın", "b_wiped": "Silindi.", "lt_ru": "", "lt_switch": ""});
 Object.assign(I18N.ru,{
   tab_free:"Бесплатная проверка", tab_pro:"Мой кабинет",
   pro_demo:"Предпросмотр платного кабинета. Данные хранятся только в этом браузере на этом устройстве. Чтобы перенести их на другое устройство, используйте «Резервную копию».",
@@ -574,7 +617,7 @@ Object.assign(I18N.ru,{
   need_check:"Сначала пройдите бесплатную проверку — план строится по ней.", go_check:"К бесплатной проверке",
   progress:"Прогресс", of:" из ", steps_done:" шагов готово", remind:"Напоминания на почту включатся после запуска.",
   c_name:"Юридическое название компании", c_addr:"Полный адрес", c_country:"Страна", c_signer:"Кто подписывает документы", c_role:"Его должность",
-  c_email:"Почта для ответов фабрики", c_lucid:"Номер LUCID (Германия)", c_idu:"IDU на упаковку (Франция)", c_derep:"Представитель в Германии (название)", c_frrep:"Представитель во Франции (название)",
+  c_email:"Почта для ответов фабрики", c_lucid:"Номер LUCID (Германия)", c_idu:"IDU на упаковку (Франция)", c_derep:"Представитель в Германии (название)", c_frrep:"Представитель во Франции (название)", c_esreg:"Номер регистрации упаковки (Испания)", c_esrep:"Представитель в Испании (название)",
   saved:"Сохранено в этом браузере",
   p_add:"Добавить упаковку", p_name:"Название упаковки", p_name_h:"Например: «Коробка для детского дождевика»",
   p_comp:"Части упаковки", p_mat:"Материал", p_w:"Вес, г", p_addc:"Добавить часть",
@@ -659,7 +702,7 @@ function vCompany(){
   const c = pro.company;
   return `<div class="card"><div class="grid2" id="cform">
     ${field(c,"name")}${field(c,"addr")}${field(c,"country")}${field(c,"signer")}${field(c,"role")}${field(c,"email",{type:"email"})}
-    ${field(c,"lucid")}${field(c,"idu")}${field(c,"derep")}${field(c,"frrep")}
+    ${field(c,"lucid")}${field(c,"idu")}${field(c,"esreg")}${field(c,"derep")}${field(c,"frrep")}${field(c,"esrep")}
   </div><p class="small" id="savedmsg">${esc(t("saved"))}</p></div>`;
 }
 function evSel(cls, v, i){
@@ -705,7 +748,7 @@ function missingFor(p){
 function docText(p){
   const c = pro.company;
   const comps = (p.comps||[]).filter(x=>val(x.m).trim()).map(x=>`   - ${x.m.trim()}, ${String(x.w).replace(",",".")} g`).join("\n");
-  const reps = [c.derep?`Germany: ${c.derep}`:"", c.frrep?`France: ${c.frrep}`:""].filter(Boolean).join("; ");
+  const reps = [c.derep?`Germany: ${c.derep}`:"", c.frrep?`France: ${c.frrep}`:"", c.esrep?`Spain: ${c.esrep}`:""].filter(Boolean).join("; ");
   return `EU DECLARATION OF CONFORMITY — PACKAGING
 DRAFT prepared with PackEntry. Check against the model in Annex VIII of Regulation (EU) 2025/40 before signing.
 
@@ -734,14 +777,23 @@ Signature: ____________________`;
 }
 function selfText(code){
   const c = pro.company;
-  const reg = code==="DE" ? (c.lucid?`LUCID registration number ${c.lucid}`:"LUCID registration number [to be added]") : (c.idu?`unique identifier (IDU) ${c.idu}`:"unique identifier (IDU) [to be added]");
-  const country = code==="DE"?"Germany":"France";
+  const reg = ({
+    DE: c.lucid?`LUCID registration number ${c.lucid}`:"LUCID registration number [to be added]",
+    FR: c.idu?`unique identifier (IDU) ${c.idu}`:"unique identifier (IDU) [to be added]",
+    ES: c.esreg?`Spanish Register of Product Producers number ${c.esreg}`:"Spanish Register of Product Producers number [to be added]"
+  })[code];
+  const country = ({DE:"Germany",FR:"France",ES:"Spain"})[code];
+  const rep = ({
+    DE: c.derep?`Authorised representative in Germany: ${c.derep}.`:"Authorised representative in Germany: [to be added].",
+    FR: c.frrep?`Representative in France (mandataire): ${c.frrep}.`:"Representative in France (mandataire): [to be added].",
+    ES: c.esrep?`Authorised representative in Spain: ${c.esrep}.`:"Authorised representative in Spain: [to be added]."
+  })[code];
   return `SELF-CERTIFICATION — EXTENDED PRODUCER RESPONSIBILITY FOR PACKAGING (${country})
 Regulation (EU) 2025/40, Article 45
 
 ${c.name||"[Company name]"}, ${c.addr||"[address]"}, certifies that it complies with the extended producer responsibility requirements for packaging in ${country} for the packaging and packaged products it offers on this marketplace.
 Registration: ${reg}.
-${code==="DE"?(c.derep?`Authorised representative in Germany: ${c.derep}.`:"Authorised representative in Germany: [to be added]."):(c.frrep?`Representative in France (mandataire): ${c.frrep}.`:"Representative in France (mandataire): [to be added].")}
+${rep}
 
 Name and function: ${c.signer||"[name]"}${c.role?", "+c.role:""}
 Date: ____________________`;
@@ -772,7 +824,7 @@ function supplierText(){
   const list = names.length ? names.map(n=>"- "+n).join("\n") : "- [packaging / product]";
   return `Hello,
 
-We sell your products in the European Union (Germany and France). Under the EU packaging regulation (EU) 2025/40 (PPWR) we need the following packaging information for:
+We sell your products in the European Union (Germany, France and Spain). Under the EU packaging regulation (EU) 2025/40 (PPWR) we need the following packaging information for:
 ${list}
 
 1. Material and weight (grams) of every packaging part (for example: corrugated carton box, PE plastic bag, PET blister).
@@ -787,7 +839,7 @@ Thank you!
 
 您好，
 
-我们在欧盟（德国和法国）销售贵司的产品。根据欧盟包装法规 (EU) 2025/40（PPWR），我们需要以下包装资料：
+我们在欧盟（德国、法国和西班牙）销售贵司的产品。根据欧盟包装法规 (EU) 2025/40（PPWR），我们需要以下包装资料：
 ${list}
 
 1. 每个包装部件的材料和重量（克），例如：瓦楞纸箱、PE塑料袋、PET吸塑。
